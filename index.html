@@ -1,0 +1,2356 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyHub — Engineering Dashboard &amp; Study Guide</title>
+  <!-- Load Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'SFMono-Regular', 'Consolas', 'Liberation Mono', 'Menlo', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Load KaTeX for crisp math formulas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <style>
+    /* Smooth scrollbars for study comfort */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+    .fade-in { animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideUpStagger {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .stagger-card {
+      opacity: 0;
+      animation: slideUpStagger 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .hover-lift {
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .hover-lift:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.14);
+    }
+    html.dark .hover-lift:hover {
+      box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.55);
+    }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    .animate-float {
+      animation: gentleFloat 3.5s ease-in-out infinite;
+    }
+    .joke-swap {
+      animation: jokeSwap 0.32s ease-out;
+    }
+    @keyframes jokeSwap {
+      from { opacity: 0; transform: translateX(6px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .katex { font-size: 1.05em; }
+    .formula-display .katex { font-size: 1.18em; }
+    /* Custom Palette: #0B0C10, #1F2833, #C5C6C7, #66FCF1, #45A29E */
+    html:not(.dark) body { background-color: #C5C6C7; color: #0B0C10; }
+    html.dark body { background-color: #0B0C10; color: #C5C6C7; }
+
+    /* Light Mode Surface & Border Overrides */
+    html:not(.dark) .bg-white,
+    html:not(.dark) .bg-white\/90,
+    html:not(.dark) .bg-white\/80 { background-color: #eef1f2 !important; }
+    html:not(.dark) .bg-slate-50,
+    html:not(.dark) .bg-slate-50\/70 { background-color: #dfe3e4 !important; }
+    html:not(.dark) .bg-slate-100,
+    html:not(.dark) .bg-slate-200,
+    html:not(.dark) .bg-slate-200\/70 { background-color: #d0d4d6 !important; }
+    html:not(.dark) .border-slate-200,
+    html:not(.dark) .border-slate-100 { border-color: rgba(31, 40, 51, 0.2) !important; }
+    html:not(.dark) .text-slate-900 { color: #0B0C10 !important; }
+    html:not(.dark) .text-slate-700,
+    html:not(.dark) .text-slate-600 { color: #1F2833 !important; }
+    html:not(.dark) .text-slate-500,
+    html:not(.dark) .text-slate-400 { color: rgba(31, 40, 51, 0.72) !important; }
+
+    /* Dark Mode Surface & Border Overrides */
+    html.dark .dark\:bg-slate-950,
+    html.dark .dark\:bg-slate-950\/80,
+    html.dark .dark\:bg-slate-950\/60 { background-color: #0B0C10 !important; }
+    html.dark .dark\:bg-slate-900,
+    html.dark .dark\:bg-slate-900\/90,
+    html.dark .dark\:bg-slate-900\/60 { background-color: #1F2833 !important; }
+    html.dark .dark\:bg-slate-800,
+    html.dark .dark\:bg-slate-800\/90,
+    html.dark .dark\:bg-slate-800\/80 { background-color: #273240 !important; }
+    html.dark .dark\:border-slate-800,
+    html.dark .dark\:border-slate-800\/80,
+    html.dark .dark\:border-slate-700,
+    html.dark .dark\:border-slate-700\/80 { border-color: rgba(69, 162, 158, 0.28) !important; }
+    html.dark .dark\:text-white,
+    html.dark .dark\:text-slate-100,
+    html.dark .dark\:text-slate-200 { color: #C5C6C7 !important; }
+    html.dark .dark\:text-slate-300 { color: rgba(197, 198, 199, 0.88) !important; }
+    html.dark .dark\:text-slate-400,
+    html.dark .dark\:text-slate-500 { color: rgba(197, 198, 199, 0.62) !important; }
+
+    /* Accent Mapping: Electric Cyan (#66FCF1) & Muted Teal (#45A29E) */
+    .bg-indigo-600, .dark\:bg-indigo-600 { background-color: #66FCF1 !important; color: #0B0C10 !important; }
+    .bg-indigo-600:hover, .dark\:hover\:bg-indigo-500:hover, .hover\:bg-indigo-500:hover { background-color: #82fdf4 !important; }
+    .text-indigo-600, .dark\:text-indigo-400 { color: #66FCF1 !important; }
+    html:not(.dark) .text-indigo-600 { color: #1f7a76 !important; }
+    .bg-emerald-600, .bg-emerald-500 { background-color: #45A29E !important; color: #0B0C10 !important; }
+    .bg-emerald-600:hover { background-color: #53b5b0 !important; }
+    .bg-amber-500 { background-color: #45A29E !important; color: #0B0C10 !important; }
+    .bg-amber-500:hover, .hover\:bg-amber-400:hover { background-color: #66FCF1 !important; }
+    .dark\:bg-amber-500\/20, .bg-amber-100 { background-color: rgba(69, 162, 158, 0.22) !important; }
+    .dark\:text-amber-300, .text-amber-700, .text-amber-800, .text-amber-900 { color: #66FCF1 !important; }
+    html:not(.dark) .text-amber-700,
+    html:not(.dark) .text-amber-800,
+    html:not(.dark) .text-amber-900 { color: #1F2833 !important; }
+    .dark\:border-amber-500\/30, .border-amber-200, .border-amber-200\/80 { border-color: rgba(69, 162, 158, 0.42) !important; }
+    .from-amber-50 { background-image: linear-gradient(to right, rgba(69, 162, 158, 0.16), rgba(102, 252, 241, 0.12)) !important; }
+    html.dark .dark\:from-amber-500\/10 { background-image: linear-gradient(to right, rgba(69, 162, 158, 0.2), rgba(31, 40, 51, 0.95), rgba(102, 252, 241, 0.1)) !important; }
+    .bg-slate-900.text-white { background-color: #1F2833 !important; color: #66FCF1 !important; }
+    .hover\:border-indigo-400:hover, .dark\:hover\:border-indigo-500\/60:hover { border-color: #66FCF1 !important; }
+    .from-indigo-500.to-violet-500 { background-image: linear-gradient(to right, #45A29E, #66FCF1) !important; }
+    /* Subtle scrollbar match */
+    ::-webkit-scrollbar-thumb { background: rgba(69, 162, 158, 0.45); }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(102, 252, 241, 0.7); }
+  </style>
+</head>
+<body class="bg-[#C5C6C7] text-[#0B0C10] dark:bg-[#0B0C10] dark:text-[#C5C6C7] font-sans antialiased min-h-screen flex flex-col">
+  <!-- Top Mobile Header -->
+  <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="flex items-center gap-3">
+      <button id="mobileMenuBtn" type="button" aria-label="Open sidebar" class="p-2 -ml-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="flex items-center gap-2">
+        <span class="font-extrabold tracking-tight text-lg text-slate-900 dark:text-white">StudyHub</span>
+        <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200">ETTI</span>
+      </div>
+    </div>
+    <button id="themeToggleMobile" type="button" aria-label="Toggle theme" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"></button>
+  </header>
+
+  <!-- App Shell -->
+  <div class="flex-1 flex relative min-h-0">
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-sm hidden lg:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      <!-- Brand Header -->
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+        <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-left hover:opacity-85 transition">
+          <div class="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          </div>
+          <div>
+            <div class="font-extrabold tracking-tight text-base text-slate-900 dark:text-white leading-none">StudyHub</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Year 1 • Semester 1</p>
+          </div>
+        </button>
+        <button id="themeToggleDesktop" type="button" title="Toggle Dark/Light Mode" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition"></button>
+        <button id="closeSidebarBtn" type="button" aria-label="Close sidebar" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <div class="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+        <div class="space-y-1">
+          <button id="navDashboardBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <span class="flex-1 text-left">Dashboard</span>
+          </button>
+          <button id="navFormulasBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            <span class="flex-1 text-left">Formula Sheet</span>
+            <span id="sidebarFormulaCount" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">0</span>
+          </button>
+        </div>
+
+        <div>
+          <div class="px-2 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Subjects (5)</div>
+          <nav id="sidebarClassList" class="space-y-1"></nav>
+        </div>
+      </div>
+
+      <!-- Backup Footer -->
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800 space-y-2 bg-slate-50/70 dark:bg-slate-900/60">
+        <div class="grid grid-cols-2 gap-2">
+          <button id="exportDataBtn" type="button" class="flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Export JSON
+          </button>
+          <label class="cursor-pointer flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            Import JSON
+            <input id="importDataInput" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+        <p class="text-[11px] text-center text-slate-400 dark:text-slate-500">Auto-saved locally in browser</p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Breadcrumb Bar -->
+      <div class="sticky top-0 lg:top-0 z-20 hidden lg:flex items-center justify-between px-8 py-3 bg-white/80 dark:bg-slate-950/80 backdrop-blur border-b border-slate-200 dark:border-slate-800/80">
+        <div id="breadcrumb" class="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400"></div>
+        <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Electronics &amp; Telecommunications Engineering • Year 1, Semester 1</div>
+      </div>
+
+      <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1">
+
+        <!-- DASHBOARD VIEW (index.html) -->
+        <section id="dashboardView" class="space-y-8 fade-in">
+          <!-- Hero Heading -->
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200 mb-2">Year 1 • Semester 1</span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Welcome back to StudyHub</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Manage your study guides, 40 archived lecture files, exam checklists, and practice quizzes across all 5 subjects for Year 1, Semester 1.</p>
+            </div>
+          </div>
+
+          <!-- Overview Stats Cards -->
+          <div id="dashboardStatsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+          <!-- Unfunny Engineering Joke Banner -->
+          <div class="rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50/60 to-indigo-50/50 dark:from-amber-500/10 dark:via-slate-900 dark:to-indigo-500/10 border border-amber-200/80 dark:border-amber-500/25 p-5 shadow-sm hover-lift">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-start gap-3.5 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center text-lg shrink-0 animate-float" aria-hidden="true">
+                  &#128529;
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-200/70 text-amber-900 dark:bg-amber-500/25 dark:text-amber-200">Mandatory Unfunny Joke</span>
+                    <span id="jokeCounter" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">1 / 10</span>
+                  </div>
+                  <p id="jokeSetup" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug"></p>
+                  <p id="jokePunchline" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 italic"></p>
+                </div>
+              </div>
+              <button id="nextJokeBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-amber-200 dark:border-amber-500/30 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-500/20 text-xs font-semibold shadow-sm transition active:scale-95 shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                Another One
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Actions Panel -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white mb-3">Quick Actions</h2>
+            <div class="flex flex-wrap gap-2.5">
+              <button id="qaJumpQuizBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                Jump to C/C++ Quiz
+              </button>
+              <button id="qaOpenCalcBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                Open Calculus PDFs (12)
+              </button>
+              <button id="qaOpenFormulasBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-semibold shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                Formula Sheet
+              </button>
+              <button id="qaAddNoteBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                Add a Note
+              </button>
+              <button id="qaExportBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Export Backup
+              </button>
+            </div>
+          </div>
+
+          <!-- 5 Course Cards Grid -->
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Your Courses</h2>
+            <div id="courseCardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- GLOBAL FORMULA SHEET VIEW -->
+        <section id="formulasView" class="space-y-6 hidden fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 mb-2">Formula Hub</span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">All Formulas &amp; Equations</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Automatically extracted and highlighted from every course note so you can search and review them fast.</p>
+            </div>
+            <div id="globalFormulaStats" class="text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/20 px-3 py-1.5 rounded-full self-start sm:self-auto">0 formulas</div>
+          </div>
+
+          <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <div class="relative flex-1 max-w-md">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input id="globalFormulaSearchInput" type="text" placeholder="Search formulas (e.g., tau, det, lim, P*V, EMF)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+            </div>
+            <div id="globalFormulaFilterChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div id="globalFormulasContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- SUBJECT PAGE VIEW -->
+        <section id="subjectView" class="space-y-6 hidden fade-in">
+          <!-- Subject Header -->
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 mb-1.5">
+                <button id="backToDashboardBtn" type="button" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
+                  &larr; Dashboard
+                </button>
+                <span class="text-slate-300 dark:text-slate-700">/</span>
+                <span id="subjectCodeBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold"></span>
+              </div>
+              <h1 id="subjectTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white truncate"></h1>
+              <p id="subjectStats" class="text-xs text-slate-500 dark:text-slate-400 mt-1"></p>
+            </div>
+            <!-- 4 Tabs -->
+            <div class="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 self-start sm:self-auto flex-wrap">
+              <button id="tabGuideBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition">Study Guide / Lectures</button>
+              <button id="tabFormulasBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition">Formulas</button>
+              <button id="tabQuizBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition">Practice Quiz</button>
+              <button id="tabChecklistBtn" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition">Checklist</button>
+            </div>
+          </div>
+
+          <!-- TAB 1: Study Guide / Lectures -->
+          <div id="tabGuidePanel" class="space-y-6">
+            <!-- Archive Tracker -->
+            <div id="archiveTrackerContainer" class="hidden space-y-4"></div>
+
+            <!-- Notes Toolbar -->
+            <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+              <div class="relative flex-1 max-w-md">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input id="sectionSearchInput" type="text" placeholder="Search sections, keywords, or code..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+              </div>
+              <button id="openAddSectionBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                Add Section / Note
+              </button>
+            </div>
+
+            <div id="sectionsContainer" class="grid grid-cols-1 gap-4"></div>
+          </div>
+
+          <!-- TAB 1.5: Subject Formulas -->
+          <div id="tabFormulasPanel" class="space-y-4 hidden">
+            <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+              <div class="relative flex-1 max-w-md">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input id="subjectFormulaSearchInput" type="text" placeholder="Search formulas in this course..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+              </div>
+              <span id="subjectFormulaCount" class="text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/20 px-3 py-1.5 rounded-full self-start sm:self-auto">0 formulas</span>
+            </div>
+            <div id="subjectFormulasContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- TAB 2: Practice Quiz -->
+          <div id="tabQuizPanel" class="space-y-5 hidden">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="inline-flex p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <button id="quizModeSingleBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">One by One</button>
+                <button id="quizModeAllBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">All Questions</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="shuffleQuizBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Shuffle</button>
+                <button id="resetQuizBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Reset Quiz</button>
+                <button id="openAddQuestionBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition">+ Add Question</button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+              <div class="flex-1">
+                <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                  <span id="quizProgressLabel" class="text-slate-600 dark:text-slate-300">Progress</span>
+                  <span id="quizPercentLabel" class="text-indigo-600 dark:text-indigo-400">0%</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div id="quizProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="flex items-center gap-4 shrink-0 border-t sm:border-t-0 sm:border-l border-slate-200 dark:border-slate-800 pt-3 sm:pt-0 sm:pl-4">
+                <div class="text-center">
+                  <div id="quizScoreCorrect" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 leading-none">0</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Correct</div>
+                </div>
+                <div class="text-center">
+                  <div id="quizScoreWrong" class="text-lg font-extrabold text-rose-600 dark:text-rose-400 leading-none">0</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Wrong</div>
+                </div>
+                <div class="text-center">
+                  <div id="quizScoreTotal" class="text-lg font-extrabold text-slate-900 dark:text-white leading-none">0</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Total</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="quizContainer" class="space-y-4"></div>
+          </div>
+
+          <!-- TAB 3: Checklist -->
+          <div id="tabChecklistPanel" class="hidden">
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Exam Checklist</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Check off key topics and formulas as you master them.</p>
+                </div>
+                <span id="checklistProgressText" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-3 py-1 rounded-full self-start sm:self-auto">0 / 0 Done</span>
+              </div>
+
+              <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div id="checklistProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+
+              <div id="checklistContainer" class="space-y-2.5"></div>
+
+              <form id="addChecklistForm" class="flex gap-2 pt-2">
+                <input id="newChecklistInput" type="text" placeholder="Add a checklist item (supports inline `code`)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 text-white text-sm font-semibold transition shrink-0">Add</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: Add / Edit Section -->
+  <div id="sectionModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden fade-in max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="sectionModalTitle" class="font-bold text-base text-slate-900 dark:text-white">Add Study Guide Section</h3>
+        <button type="button" data-close-modal="sectionModal" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="sectionForm" class="p-5 space-y-4 overflow-y-auto">
+        <input id="editSectionId" type="hidden" />
+        <div id="sectionTargetClassWrapper" class="hidden">
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Subject</label>
+          <select id="sectionTargetClassInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Section Title *</label>
+          <input id="sectionTitleInput" required type="text" placeholder="e.g., Limits & Continuity" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Subtitle / Lecture Tag</label>
+          <input id="sectionSubtitleInput" type="text" placeholder="e.g., Calculus_1.pdf" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+            Notes &amp; Bullet Points *
+            <span class="font-normal text-slate-400">(Use <code>- </code> for bullets, <code>**bold**</code>, and <code>`code/formulas`</code>)</span>
+          </label>
+          <textarea id="sectionBodyInput" required rows="8" placeholder="- **Key Theorem:** Write your summary here." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/50"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="sectionModal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-sm transition">Save Section</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Question -->
+  <div id="questionModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden fade-in max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+        <h3 class="font-bold text-base text-slate-900 dark:text-white">Add Practice Question</h3>
+        <button type="button" data-close-modal="questionModal" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="questionForm" class="p-5 space-y-4 overflow-y-auto">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Question Text * <span class="font-normal text-slate-400">(supports <code>`code`</code>)</span></label>
+          <textarea id="questionTextInput" required rows="3" placeholder="Enter your practice question..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Option A *</label><input id="opt0Input" required type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Option B *</label><input id="opt1Input" required type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Option C *</label><input id="opt2Input" required type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Option D *</label><input id="opt3Input" required type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50" /></div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Correct Option *</label>
+          <select id="correctOptionInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+            <option value="0">Option A</option>
+            <option value="1">Option B</option>
+            <option value="2">Option C</option>
+            <option value="3">Option D</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Explanation *</label>
+          <textarea id="questionExplanationInput" required rows="2" placeholder="Explain why this option is correct..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="questionModal" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-sm transition">Add Question</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-lg fade-in"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'studyhub_etti_v6';
+      const THEME_KEY = 'studyhub_theme_v1';
+
+      const COLOR_MAP = {
+        indigo:  { dot: 'bg-slate-700 dark:bg-slate-300',  badge: 'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200',  bar: 'bg-slate-700 dark:bg-slate-300' },
+        emerald: { dot: 'bg-emerald-600 dark:bg-emerald-400', badge: 'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200', bar: 'bg-emerald-600 dark:bg-emerald-400' },
+        sky:     { dot: 'bg-sky-600 dark:bg-sky-400',     badge: 'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200',     bar: 'bg-sky-600 dark:bg-sky-400' },
+        amber:   { dot: 'bg-amber-600 dark:bg-amber-400',   badge: 'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200',   bar: 'bg-amber-600 dark:bg-amber-400' },
+        violet:  { dot: 'bg-slate-500 dark:bg-slate-400',  badge: 'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200',  bar: 'bg-slate-500 dark:bg-slate-400' }
+      };
+
+      const DEFAULT_DATA = {
+        classes: [
+          {
+            id: 'cpl1',
+            name: 'Computer Programming',
+            code: 'CPL1',
+            color: 'indigo',
+            description: 'C/C++ fundamentals, operators, control flow, pointers, structs, preprocessor, and file I/O.',
+            sections: [
+              {
+                id: 'cpl-1',
+                title: '1. Introduction, Codes & Data Representation',
+                subtitle: 'Algorithms • Complements • IEEE 754',
+                body: `- **Algorithm:** A finite, ordered, unambiguous sequence of steps that transforms inputs into outputs. We evaluate algorithms by **time complexity** (how fast steps grow with input size) and **space complexity** (how much memory is needed) in best, average, and worst cases.
+- **Programming vs. Coding:** Programming covers the entire engineering lifecycle — problem analysis, specification, design, implementation, testing, documentation, and maintenance. Coding is specifically translating that design into a language's syntax.
+- **Compilers vs. Interpreters:** A **compiler** translates the entire source file into machine/object code before running it (catching syntax errors upfront and optimizing speed). An **interpreter** reads and executes code line by line without producing a standalone executable.
+- **ASCII / Unicode:** Standard ASCII uses **7 bits** (128 characters, extended ASCII uses 8 bits for 256). Unicode extends this to represent every writing system using encodings like UTF-8 (variable 1–4 bytes, backwards-compatible with ASCII), UTF-16, and UTF-32.
+- **Complements (Base 2):** To represent negative integers cleanly in hardware, \`C1\` (one's complement) flips every bit (\`0 <-> 1\`). \`C2\` (two's complement) computes \`C2 = C1 + 1\`, eliminating the "negative zero" problem so addition and subtraction share the same circuit. Range for \`n\` bits: \`-2^(n-1)\` to \`2^(n-1) - 1\`.
+- **BCD (Binary-Coded Decimal):** Instead of converting the whole number to binary, BCD encodes each decimal digit separately in 4 bits (e.g., \`245\` -> \`0010.0100.0101\`). This makes decimal display/rounding exact, though it uses more bits.
+- **IEEE 754 Floating Point:** Numbers are stored in scientific notation \`(-1)^s * 1.frac * 2^(exp - bias)\`. \`float\` uses **32 bits** (1 sign, 8 exp with bias 127, 23 fraction). \`double\` uses **64 bits** (1 sign, 11 exp with bias 1023, 52 fraction). \`long double\` uses **80-bit** extended precision.`
+              },
+              {
+                id: 'cpl-2',
+                title: '2. Operators, Conversions & Expressions',
+                subtitle: 'Bitwise • Precedence • Promotions',
+                body: `- **Arithmetic:** Unary \`+\`, \`-\`; binary \`*\`, \`/\`, \`%\`. The modulo operator \`%\` **only works on integers**. Dividing two integers always **truncates** toward zero (e.g., \`7 / 2 == 3\`, not \`3.5\`) — cast one operand to \`double\` to keep decimals.
+- **Relational & Logical:** \`<\`, \`<=\`, \`>\`, \`>=\`, \`==\`, \`!=\` evaluate to \`1\` (true) or \`0\` (false) in C. Logical \`&&\` and \`||\` use **short-circuit evaluation**: if the left side already determines the result, the right side is never executed (useful for null checks like \`p != NULL && *p > 0\`). C++ also allows keyword aliases: \`and\`, \`or\`, \`not\`, \`bitand\`, \`bitor\`, \`xor\`, \`compl\`.
+- **Bitwise:** Operate directly on individual bits: \`~\` flips all bits (C1), \`&\` **clears/masks** bits (AND with 0), \`|\` **sets** bits (OR with 1), \`^\` **toggles** bits (XOR with 1), \`<<\` shifts left (multiplies by 2), \`>>\` shifts right (divides by 2).
+- **Assignment & Increment:** Compound assignments (\`+=\`, \`*=\`) evaluate the left-hand side only once. Prefix \`++x\` increments **first** and yields the new value; postfix \`x++\` yields the **old** value first and increments afterward.
+- **Special Operators:** \`(type)expr\` forces explicit conversion; \`sizeof\` returns size in bytes at compile time; \`&\` takes an address; \`*\` dereferences; \`cond ? a : b\` is an inline \`if/else\` expression; the comma operator \`expr1, expr2\` evaluates both left-to-right and returns \`expr2\`.
+- **Implicit Promotions:** Before arithmetic, smaller integers (\`char\`, \`short\`) promote to \`int\`. When mixing real types, the narrower type widens along \`float\` -> \`double\` -> \`long double\`.`
+              },
+              {
+                id: 'cpl-3',
+                title: '3. Instructions & Control Flow',
+                subtitle: 'Dangling Else • Switch • Loops',
+                body: `- **if / else & Dangling else:** Any non-zero value is treated as **true**; \`0\` is **false**. Without curly braces, an \`else\` always attaches to the **nearest preceding unmatched \`if\`** in the same block — regardless of indentation! Always use \`{ }\` to avoid subtle exam traps.
+- **switch Statement:** Only accepts an **integral or enum** expression (never \`float\`, \`double\`, or \`struct\`). Case labels must be compile-time constants. Forgetting \`break;\` causes **fall-through**, meaning execution continues straight into the next \`case\` body.
+- **Loops:** \`while\` and \`for\` are **pre-test** loops (they check the condition before running, so they may execute 0 times). \`do...while\` is a **post-test** loop (guaranteed to execute at least once). C++11+ adds range-based \`for (auto& x : arr)\` for cleaner iteration.
+- **Jumps:** \`break\` immediately exits the innermost loop or \`switch\`. \`continue\` skips the rest of the current iteration and jumps to the next condition check (running the \`step\` expression in a \`for\` loop). \`goto\` jumps to a label inside the same function; \`return\` exits the function.`
+              },
+              {
+                id: 'cpl-4',
+                title: '4. Pointers, Arrays, Strings & Memory Management',
+                subtitle: 'Decay • References • Heap Allocation',
+                body: `- **Declaration Rule:** The \`*\` binds to the **variable name**, not the type! In \`int *p, q;\`, \`p\` is a pointer to \`int\`, while \`q\` is just a plain \`int\`. Always initialize pointers (use \`nullptr\` in modern C++ rather than uninitialized garbage addresses).
+- **Array Decay & Pointer Arithmetic:** In most expressions, an array's name decays to the address of element \`0\` (exceptions: \`sizeof(arr)\`, \`&arr\`, and string-literal initialization). Adding \`n\` to a pointer \`T *p\` advances the memory address by **\`n * sizeof(T)\` bytes**, not \`n\` bytes.
+- **Pointers vs. References:** A pointer holds an address, can be \`nullptr\`, and can be reassigned to point elsewhere. A C++ reference (\`T&\`) is a permanent alias: it **must** be initialized when declared, cannot be null, and cannot be reseated.
+- **const Placement (read right-to-left):** \`const T *p\` means the *data* is read-only (you can still move \`p\`). \`T *const p\` means the *pointer* is fixed (you can still change \`*p\`). \`const T *const p\` locks both.
+- **Complex Declarators:** \`[]\` binds tighter than \`*\`. So \`int *p[10]\` is an **array of 10 pointers** to \`int\`, whereas \`int (*p)[10]\` is a **single pointer to an array of 10 \`int\`s**.
+- **Row-Major Offset:** In C/C++, multi-dimensional arrays are stored row by row. For \`T a[d1][d2]...[dn]\`, the **first dimension \`d1\` drops out** of the address calculation because only inner slice sizes are needed to jump to the next row.
+- **Dynamic (Heap) Memory:** Stack memory is automatic and limited; heap memory persists until freed. C uses \`malloc\` (uninitialized), \`calloc\` (zero-initialized), \`realloc\` (resize), and \`free\`. C++ uses \`new\`/\`delete\` (single object) and \`new[]\`/\`delete[]\` (arrays), plus smart pointers (\`unique_ptr\`, \`shared_ptr\`) to prevent leaks.`
+              },
+              {
+                id: 'cpl-5',
+                title: '5. User Data Types & Preprocessor',
+                subtitle: 'Structs • Unions • Bit Fields • Macros',
+                body: `- **struct:** Groups related fields sequentially in memory, possibly adding **alignment padding** bytes so the CPU can read each field efficiently. In C++, \`struct\` members are \`public\` by default. Pass large structs by pointer or \`const T&\` to avoid expensive copying.
+- **Bit Fields:** Let you pack small integer flags to exact bit widths inside a \`struct\` (e.g., \`unsigned flag : 1;\`). Because memory is byte-addressable, you **cannot** take a bit field's address with \`&\`. An unnamed \`: 0\` field forces alignment to the next word boundary.
+- **union & enum:** Unlike a \`struct\`, all members of a \`union\` **overlap at the exact same starting address** — its size is only the size of its largest member (plus alignment), and only one member is meaningful at a time. An \`enum\` creates readable named integer constants.
+- **Preprocessor (\`#\`) & Macros:** Runs *before* the compiler as pure text substitution. Always wrap macro parameters and the whole expression in parentheses (e.g., \`#define SQ(x) ((x)*(x))\`) to prevent operator-precedence bugs like \`SQ(a + 1)\`. Use include guards or \`#pragma once\` to prevent double-inclusion. \`assert()\` checks conditions at **runtime**, while \`static_assert()\` checks at **compile time**.`
+              },
+              {
+                id: 'cpl-6',
+                title: '6. Input/Output System & Files',
+                subtitle: 'Streams • Modes • Binary • Positioning',
+                body: `- **Streams:** A stream abstracts reading/writing bytes. **Text streams** translate newline endings (e.g., \`\\n\` <-> \`\\r\\n\` on Windows), while **binary streams** transfer raw bytes untouched. Every program starts with \`stdin\`, \`stdout\`, and \`stderr\`.
+- **Opening & Closing:** \`fopen(path, mode)\` returns a \`FILE*\` handle or \`NULL\` on failure — always check for \`NULL\` before using it. Always call \`fclose(fp)\` when done so buffered output is flushed to disk and OS resources are released.
+- **Read/Write APIs:** Choose the right granularity: \`fgetc\`/\`fputc\` for single characters, \`fgets\`/\`fputs\` for lines (safe against buffer overflows), \`fprintf\`/\`fscanf\` for formatted text, and \`fread\`/\`fwrite\` for raw binary structs/arrays.
+- **EOF & Random Access:** The end-of-file flag is only raised **after** a read attempts to go past the last byte — so test \`feof(fp)\` / \`ferror(fp)\` *after* reading, never as the loop condition before reading. Use \`ftell()\` to get the current byte offset and \`fseek()\` to jump around.`
+              }
+            ],
+            checklist: [
+              { id: 'cpl-c1', text: 'Can you trace `(*p)++` vs `*p++` vs `*(p++)`?', done: false },
+              { id: 'cpl-c2', text: 'Can you compute a 2D/3D array offset and explain why `d1` drops out?', done: false },
+              { id: 'cpl-c3', text: 'Can you explain why `sizeof(union)` != sum of member sizes and why `&bitfield` fails?', done: false },
+              { id: 'cpl-c4', text: 'Can you spot macro expansion traps and `feof()`-before-read bugs?', done: false }
+            ],
+            questions: [
+              {
+                id: 'cpl-q1',
+                text: 'In the declaration `int *p, q;`, what are the exact types of `p` and `q`?',
+                options: ['Both are pointers to `int`', '`p` is a pointer to `int`, and `q` is an `int`', '`p` is an `int`, and `q` is a pointer to `int`', 'Syntax error'],
+                correct: 1,
+                explanation: 'The `*` binds to the identifier (`p`), not the base type (`int`).'
+              },
+              {
+                id: 'cpl-q2',
+                text: 'Assuming `p` points to `5`, what does `(*p)++` do compared to `*p++`?',
+                options: ['`(*p)++` moves pointer; `*p++` increments value', 'Both increment the value', '`(*p)++` increments the value to `6`; `*p++` yields `5` then advances `p`', 'Both move pointer first'],
+                correct: 2,
+                explanation: 'Postfix `++` binds tighter than unary `*`. Parentheses force dereferencing first.'
+              },
+              {
+                id: 'cpl-q3',
+                text: 'How is `sizeof(union U)` determined compared to `sizeof(struct S)`?',
+                options: ['Sum of all members', 'Size of its largest member plus alignment padding', 'Always 8 bytes', 'Size of its smallest member'],
+                correct: 1,
+                explanation: 'Union members share the same starting memory address.'
+              },
+              {
+                id: 'cpl-q4',
+                text: 'Why does `&s.flag` fail when `flag` is a bit field?',
+                options: ['Stored in registers', 'Automatically `const`', 'Memory is byte-addressable, so individual bits have no address', 'Only globals allow `&`'],
+                correct: 2,
+                explanation: 'Pointers in C/C++ can only address whole bytes.'
+              },
+              {
+                id: 'cpl-q5',
+                text: 'Given `#define SQUARE(x) x * x` and `int x = 5;`, what is `SQUARE(x + 1)`?',
+                options: ['36', '11', '25', '30'],
+                correct: 1,
+                explanation: 'It expands to `5 + 1 * 5 + 1 = 11` because macro parameters lack parentheses.'
+              },
+              {
+                id: 'cpl-q6',
+                text: 'In `T a[d1][d2][d3]`, which dimension does NOT appear in the row-major offset formula?',
+                options: ['`d1`', '`d2`', '`d3`', 'All appear'],
+                correct: 0,
+                explanation: 'Only inner dimensions (`d2`, `d3`) are needed to skip full slices.'
+              },
+              {
+                id: 'cpl-q7',
+                text: 'When should `feof(fp)` be tested in a C file-reading loop?',
+                options: ['Right after `fopen()`', 'Only after a read attempt', 'Only in text mode', 'Before `fclose()`'],
+                correct: 1,
+                explanation: 'EOF flag is only set after a read attempts to go past the end of the file.'
+              },
+              {
+                id: 'cpl-q8',
+                text: 'What is `int (*p)[10];` vs `int *p[10];`?',
+                options: ['Both are arrays of pointers', '`(*p)[10]` is a pointer to an array of 10 ints; `*p[10]` is an array of 10 int pointers', 'Opposite', 'Function pointer'],
+                correct: 1,
+                explanation: '`[]` binds tighter than `*`, so parentheses are required to declare a pointer to an array.'
+              }
+            ]
+          },
+          {
+            id: 'pcc',
+            name: 'Passive Circuit Components',
+            code: 'PCC',
+            color: 'amber',
+            description: 'Resistors, capacitors, inductors, impedance, circuit topologies, and transient regime (11 PDFs).',
+            archive: {
+              name: 'PassiveCircuitComponents.zip',
+              mime: 'application/zip',
+              compressedBytes: 12424766,
+              totalBytes: 12422952,
+              files: [
+                { id: 'pcc-1',  name: 'Lecture 1 - PCC - Generalities.pdf',                              bytes: 1320970, status: 'Not Started' },
+                { id: 'pcc-2',  name: 'Lecture 2 - Intoduction.pdf',                                     bytes: 2286787, status: 'Not Started' },
+                { id: 'pcc-3',  name: 'Lecture 3 - Circuit topologies.pdf',                              bytes: 873521,  status: 'Not Started' },
+                { id: 'pcc-4',  name: 'Lecture 4 - Methods of analyzing electrical circuits.pdf',          bytes: 632072,  status: 'Not Started' },
+                { id: 'pcc-5',  name: 'Lecture 5 - Circuit parameters.pdf',                              bytes: 839246,  status: 'Not Started' },
+                { id: 'pcc-6',  name: 'Lecture 6 - The capacitance.pdf',                                 bytes: 614902,  status: 'Not Started' },
+                { id: 'pcc-7',  name: 'Lecture 7 - The inductance.pdf',                                  bytes: 688137,  status: 'Not Started' },
+                { id: 'pcc-8',  name: 'Lecture 8 - The capacitance and inductance in transient regime.pdf', bytes: 1733413, status: 'Not Started' },
+                { id: 'pcc-9',  name: 'Lecture 9 - Resistors.pdf',                                       bytes: 1245307, status: 'Not Started' },
+                { id: 'pcc-10', name: 'Lecture 10 - Capacitors.pdf',                                     bytes: 1447483, status: 'Not Started' },
+                { id: 'pcc-11', name: 'Lecture 11 - Inductors.pdf',                                      bytes: 741114,  status: 'Not Started' }
+              ]
+            },
+            sections: [
+              {
+                id: 'pcc-s1',
+                title: '1. Circuit Basics, Topologies & Analysis Methods',
+                subtitle: 'Lectures 1–4 • Ohm, Kirchhoff, Nodes & Loops',
+                body: `- **Active vs. Passive Elements:** Active elements (voltage/current sources) can deliver net average energy to a circuit. Passive elements (**R, L, C**) cannot generate energy — resistors *dissipate* it as heat, while capacitors and inductors *store* and release it.
+- **Ideal vs. Real Sources:** An ideal voltage source holds a fixed voltage \`V\` regardless of load current; a real battery/supply has a small series internal resistance \`r_s\`, so output voltage sags under heavy load. An ideal current source forces constant \`I\`; a real one includes a parallel resistance \`r_p\`.
+- **Circuit Topology:** A **Node** is a junction joining 2+ branches (an *essential node* joins 3+). A **Branch** is a single two-terminal component between nodes. A **Loop** is any closed path; a **Mesh** is an elementary loop with no smaller loops inside it.
+- **Kirchhoff's Laws:** **KCL** (conservation of charge): current cannot pile up at a node, so \`sum I_in = sum I_out\`. **KVL** (conservation of energy): walking around any closed loop brings you back to the same potential, so \`sum V = 0\`.
+- **Analysis Methods:**
+  - *Nodal Analysis:* Applies KCL to solve for node voltages relative to a chosen ground (0 V) reference. Best when there are fewer nodes than meshes.
+  - *Mesh Analysis:* Applies KVL to solve for circulating mesh currents. Best for flat (planar) circuits with few loops.
+  - *Superposition:* Works **only for linear** circuits. Turn on one independent source at a time (replace other voltage sources with **shorts** and current sources with **opens**), solve, then sum the individual responses.
+  - *Thevenin / Norton Equivalents:* Any linear two-terminal network looks from the outside like either a single voltage source \`V_th\` in series with \`R_th\`, or a current source \`I_N = V_th / R_th\` in parallel with \`R_th\`.`
+              },
+              {
+                id: 'pcc-s2',
+                title: '2. Circuit Parameters, Capacitance & Inductance',
+                subtitle: 'Lectures 5–7 • R, C, L Fundamentals & Equivalence',
+                body: `- **Resistance (\`R\`):** Converts electrical energy into heat by impeding electron flow. Ohm's Law: \`V = I * R\`. Power dissipated: \`P = V * I = I^2 * R = V^2 / R\`. Physically, \`R = rho * l / A\`, meaning longer or thinner wires have higher resistance.
+- **Conductance (\`G\`):** The inverse of resistance, \`G = 1 / R\`, measured in Siemens (\`S\`). It simplifies parallel networks because conductances simply add (\`G_eq = G1 + G2\`).
+- **Capacitance (\`C\`):** Stores energy in an **electric field** between two conductive plates separated by an insulator (dielectric). \`C = epsilon * A / d\`, charge \`Q = C * V\`, current \`i(t) = C * dv/dt\`, stored energy \`W_C = 0.5 * C * V^2\`. Because current depends on how fast voltage changes, in DC steady state (\`dv/dt = 0\`) a capacitor blocks DC and acts like an **open circuit**.
+- **Inductance (\`L\`):** Stores energy in a **magnetic field** created around a coiled conductor. Flux linkage \`Lambda = L * i\`, voltage \`v(t) = L * di/dt\`, stored energy \`W_L = 0.5 * L * I^2\`. In DC steady state (\`di/dt = 0\`), an ideal inductor offers zero voltage drop and acts like a **short circuit**.
+- **Series & Parallel Rules:**
+  - *Resistors & Inductors:* Add in **series** (\`R_eq = R1 + R2\`), reciprocals add in **parallel** (\`1/R_eq = 1/R1 + 1/R2\`).
+  - *Capacitors:* Opposite! They add in **parallel** (\`C_eq = C1 + C2\`, effectively increasing plate area), and reciprocals add in **series** (\`1/C_eq = 1/C1 + 1/C2\`).
+- **AC Reactance:** Capacitor \`X_C = 1 / (omega * C)\` shrinks at high frequencies (passes AC, blocks DC; current leads voltage by 90°). Inductor \`X_L = omega * L\` grows at high frequencies (passes DC, chokes AC; voltage leads current by 90°).`
+              },
+              {
+                id: 'pcc-s3',
+                title: '3. Transient Regime (RC & RL Circuits)',
+                subtitle: 'Lecture 8 • Continuity, Time Constant & Switching',
+                body: `- **Why Transients Occur:** When a switch toggles, a circuit cannot teleport from its old steady state to its new steady state because energy stored in capacitors and inductors must charge or discharge gradually over time.
+- **Continuity Laws:** Changing \`v_C\` or \`i_L\` instantaneously would require infinite current or infinite voltage (infinite power), which is physically impossible. Therefore, \`v_C(0^-) = v_C(0^+)\` and \`i_L(0^-) = i_L(0^+)\`. Note that \`i_C\` and \`v_L\` *can* jump instantaneously!
+- **Time Constant (\`tau\`):** Measures how fast the circuit settles.
+  - *First-order RC:* \`tau = R_th * C\`, where \`R_th\` is the Thevenin resistance seen across the capacitor terminals.
+  - *First-order RL:* \`tau = L / R_th\`.
+- **General Step Response Formula:** Memorize this one universal equation for both RC and RL circuits: \`x(t) = x(inf) + [x(0^+) - x(inf)] * e^(-t / tau)\`, where \`x\` is either \`v_C(t)\` or \`i_L(t)\`.
+- **Rule of Thumb (5*tau):** After \`1*tau\` the circuit has covered **63.2%** of the change; after \`3*tau\` it's at **95%**; after **\`5*tau\`** (**99.3%**) engineers consider the transient finished and the circuit in **steady state**.`
+              },
+              {
+                id: 'pcc-s4',
+                title: '4. Real Components: Resistors, Capacitors & Inductors',
+                subtitle: 'Lectures 9–11 • Parasitics, Losses & Practical Specs',
+                body: `- **Resistors (Lecture 9):** Built as fixed (carbon film, metal film for low noise, wirewound for high power, SMD) or variable (potentiometers, rheostats, NTC/PTC thermistors for temperature sensing, varistors for surge protection). Always check nominal value, **color code bands**, tolerance (%), max power rating (W), and temperature coefficient (**TCR** in ppm/°C).
+- **Capacitors (Lecture 10):** Ceramic (MLCC) caps are non-polarized and great at high frequencies; film caps are very stable and low-loss; electrolytic and tantalum caps pack huge capacitance into a small volume but are **polarized** (reversing polarity causes gas buildup and failure). Key specs: rated DC voltage, **ESR** (equivalent series resistance, which heats the cap under ripple current), leakage current, and dissipation factor \`tan(delta)\`.
+- **Inductors (Lecture 11):** Built with air, ferrite, or laminated iron cores. Real inductors aren't pure \`L\`: their copper wire adds DC resistance (**DCR**), and adjacent turns form parasitic capacitance, creating a **self-resonant frequency (SRF)** above which the inductor starts acting like a capacitor! Key specs: saturation current \`I_sat\`, rated RMS current, and quality factor **\`Q = X_L / R\`**.`
+              }
+            ],
+            checklist: [
+              { id: 'pcc-c1', text: 'Memorize resistor color code bands and tolerance values', done: false },
+              { id: 'pcc-c2', text: 'Review series/parallel equivalence for R, L, and C', done: false },
+              { id: 'pcc-c3', text: 'Practice finding `tau = RC` and `tau = L/R` in transient circuits', done: false }
+            ],
+            questions: [
+              {
+                id: 'pcc-q1',
+                text: 'Which quantity CANNOT change instantaneously when a switch toggles in a transient circuit?',
+                options: ['Resistor current', 'Capacitor voltage `v_C(t)` and inductor current `i_L(t)`', 'Capacitor current', 'Inductor voltage'],
+                correct: 1,
+                explanation: 'Energy stored in a capacitor (`0.5*C*V^2`) and inductor (`0.5*L*I^2`) cannot jump instantly without infinite power.'
+              },
+              {
+                id: 'pcc-q2',
+                text: 'What is the time constant `tau` of a series RC circuit?',
+                options: ['`R / C`', '`C / R`', '`R * C`', '`1 / (R * C)`'],
+                correct: 2,
+                explanation: 'For an RC circuit, `tau = R * C` (in seconds). After `5*tau`, the transient is over 99% complete.'
+              }
+            ]
+          },
+          {
+            id: 'math-analysis',
+            name: 'Mathematical Analysis',
+            code: 'CALC1',
+            color: 'emerald',
+            description: 'Sequences, series, limits, continuity, derivatives, and integrals (12 Calculus PDFs).',
+            archive: {
+              name: 'OneDrive_1_12-30-2026.zip',
+              mime: 'application/zip',
+              compressedBytes: 2109685,
+              totalBytes: 2108211,
+              files: [
+                { id: 'calc-1',    name: 'Calculus_1.pdf',     bytes: 145706, status: 'Not Started' },
+                { id: 'calc-2',    name: 'Calculus_2.pdf',     bytes: 162016, status: 'Not Started' },
+                { id: 'calc-3',    name: 'Calculus_3.pdf',     bytes: 152177, status: 'Not Started' },
+                { id: 'calc-4',    name: 'Calculus_4.pdf',     bytes: 149822, status: 'Not Started' },
+                { id: 'calc-5',    name: 'Calculus_5.pdf',     bytes: 267525, status: 'Not Started' },
+                { id: 'calc-6',    name: 'Calculus_6.pdf',     bytes: 118850, status: 'Not Started' },
+                { id: 'calc-7',    name: 'Calculus_7.pdf',     bytes: 171238, status: 'Not Started' },
+                { id: 'calc-8',    name: 'Calculus_8.pdf',     bytes: 143267, status: 'Not Started' },
+                { id: 'calc-9',    name: 'Calculus_9.pdf',     bytes: 167136, status: 'Not Started' },
+                { id: 'calc-10',   name: 'Calculus_10.pdf',    bytes: 190505, status: 'Not Started' },
+                { id: 'calc-1112', name: 'Calculus_11+12.pdf', bytes: 306252, status: 'Not Started' },
+                { id: 'calc-13',   name: 'Calculus_13.pdf',    bytes: 133717, status: 'Not Started' }
+              ]
+            },
+            sections: [
+              {
+                id: 'calc-s1',
+                title: '1. Real Numbers, Sequences & Limits',
+                subtitle: 'Calculus 1–3 • Completeness, Monotonicity & Special Limits',
+                body: `- **Axiom of Completeness:** This is what separates the real numbers \`R\` from the rationals \`Q\` (no "gaps"): every non-empty subset of \`R\` bounded above has a least upper bound (**supremum**, \`sup\`), and every subset bounded below has a greatest lower bound (**infimum**, \`inf\`).
+- **Sequences:** A sequence \`(a_n)\` converges to \`L\` if its terms eventually get and stay arbitrarily close to \`L\`: for every \`epsilon > 0\`, there exists \`N\` such that \`|a_n - L| < epsilon\` for all \`n >= N\`. Every convergent sequence is **bounded**, though boundedness alone doesn't guarantee convergence (e.g., \`(-1)^n\` oscillates forever).
+- **Weierstrass Monotone Convergence:** If a sequence only moves in one direction (monotone) *and* hits a wall (bounded), it *must* converge — increasing bounded above -> \`sup\`; decreasing bounded below -> \`inf\`.
+- **Bolzano-Weierstrass:** Every bounded sequence in \`R\` contains at least one convergent subsequence (even if the full sequence bounces around).
+- **Squeeze (Sandwich) Theorem:** If \`a_n <= b_n <= c_n\` for large \`n\` and both outer sequences approach the same limit \`L\`, the middle sequence is trapped and must also satisfy \`lim b_n = L\`.
+- **Essential Limits:** Keep these memorized for quick evaluations: \`lim (1 + 1/n)^n = e\`, \`lim (sin x)/x = 1\`, \`lim (e^x - 1)/x = 1\`, \`lim ln(1+x)/x = 1\` (as \`x -> 0\`), and Stolz-Cesàro theorem for \`inf/inf\` discrete quotients.`
+              },
+              {
+                id: 'calc-s2',
+                title: '2. Numerical Series & Convergence Tests',
+                subtitle: 'Calculus 4–6 • Ratio, Root, Comparison & Leibniz',
+                body: `- **Partial Sums & Necessary Condition:** An infinite sum \`sum a_n\` converges to \`S\` iff the sequence of its partial sums \`S_n = a_1 + ... + a_n\` approaches \`S\`. **Necessary condition:** if \`sum a_n\` converges, then \`a_n -> 0\`. *Classic exam trap:* the converse is **FALSE** — the harmonic series \`sum 1/n\` has terms going to zero, yet it diverges to infinity!
+- **Benchmark Series:**
+  - *Geometric:* \`sum a*r^n\` converges iff \`|r| < 1\`, with exact sum \`a / (1 - r)\`.
+  - *p-Series:* \`sum 1/n^p\` converges iff **\`p > 1\`**.
+- **Positive-Term Convergence Tests:**
+  - *Comparison / Limit Comparison:* Compare your series to a simpler geometric or p-series. If \`lim (a_n / b_n) = c\` (\`0 < c < inf\`), both share the exact same fate (both converge or both diverge).
+  - *Ratio (D'Alembert):* Great for factorials (\`n!\`) and exponentials. Compute \`L = lim |a_(n+1) / a_n|\`. Converges if \`L < 1\`, diverges if \`L > 1\`, **inconclusive** if \`L = 1\`.
+  - *Root (Cauchy):* Great for terms raised to the \`n\`-th power. Compute \`L = lim |a_n|^(1/n)\`. Converges if \`L < 1\`, diverges if \`L > 1\`, **inconclusive** if \`L = 1\`.
+- **Alternating & Absolute Convergence:**
+  - *Leibniz Test:* \`sum (-1)^n b_n\` (\`b_n > 0\`) converges if \`b_n\` decreases monotonically to \`0\`.
+  - *Absolute vs. Conditional:* If \`sum |a_n|\` converges, the series is **absolutely convergent** (which guarantees regular convergence). If \`sum a_n\` converges *only* because of sign cancellations while \`sum |a_n|\` diverges, it is **conditionally convergent**.`
+              },
+              {
+                id: 'calc-s3',
+                title: '3. Continuity, Derivatives & Mean Value Theorems',
+                subtitle: 'Calculus 7–9 • Weierstrass, Rolle, Lagrange & L\'Hopital',
+                body: `- **Continuity at \`a\`:** Intuitively, the graph has no break, hole, or jump at \`a\`: \`lim_{x->a} f(x) = f(a)\`. Discontinuities are *removable* (a single hole), *jump* (left and right limits differ), or *essential/infinite* (asymptote or wild oscillation).
+- **Global Theorems on \`[a, b]\`:**
+  - *Weierstrass (Extreme Value):* A continuous function on a closed, bounded interval \`[a, b]\` is guaranteed to be bounded and to actually reach its absolute min and max.
+  - *Darboux / IVT:* A continuous function cannot skip values — it hits every number between \`f(a)\` and \`f(b)\` (great for proving roots exist).
+- **Differentiability:** \`f'(a) = lim_{h->0} (f(a+h) - f(a)) / h\` measures the exact instantaneous slope. Differentiability **always implies** continuity, but continuity does NOT imply differentiability (sharp corners like \`f(x) = |x|\` at \`x = 0\` are continuous yet not differentiable).
+- **Mean Value Theorems (continuous on \`[a,b]\`, differentiable on \`(a,b)\`):**
+  - *Rolle:* If \`f(a) = f(b)\`, the curve must turn around somewhere, so there exists \`c in (a,b)\` with horizontal tangent \`f'(c) = 0\`.
+  - *Lagrange:* There exists a point \`c in (a,b)\` where the instantaneous slope equals the average secant slope: \`f'(c) = (f(b) - f(a)) / (b - a)\`.
+  - *Cauchy:* Ratio version for two functions: \`(f(b) - f(a)) / (g(b) - g(a)) = f'(c) / g'(c)\`.
+- **L'Hopital's Rule:** Only applies directly to **\`0/0\`** or **\`inf/inf\`** forms: \`lim f(x)/g(x) = lim f'(x)/g'(x)\`. For other indeterminate forms (\`0*inf\`, \`inf-inf\`, \`1^inf\`, \`0^0\`, \`inf^0\`), algebraically rewrite them as a fraction (often using \`ln\`) first.`
+              },
+              {
+                id: 'calc-s4',
+                title: '4. Taylor Series & Integration Basics',
+                subtitle: 'Calculus 10–13 • Expansions, Techniques & Improper Integrals',
+                body: `- **Taylor & Maclaurin Formulas:** Lets you approximate any smooth function near \`a\` using an easy polynomial that matches its derivatives: \`f(x) = sum_{k=0}^n f^(k)(a)/k! * (x-a)^k + R_n(x)\`. Maclaurin is simply centered at \`a = 0\`.
+- **Key Maclaurin Expansions (memorize for exams!):**
+  - \`e^x = 1 + x + x^2/2! + x^3/3! + ...\`
+  - \`sin x = x - x^3/3! + x^5/5! - ...\` (odd powers only)
+  - \`cos x = 1 - x^2/2! + x^4/4! - ...\` (even powers only)
+  - \`ln(1+x) = x - x^2/2 + x^3/3 - ...\` (for \`-1 < x <= 1\`)
+- **Riemann Integral & FTC:** The Fundamental Theorem of Calculus connects derivatives and area: if \`F' = f\`, then **\`int_a^b f(x)dx = F(b) - F(a)\`** (Leibniz-Newton formula).
+- **Integration Techniques:**
+  - *Substitution (u-sub):* Reverses the chain rule when you spot a function and its derivative inside the integral.
+  - *Integration by Parts:* \`int u dv = u*v - int v du\`. Use the **LIATE** priority rule (**L**ogs, **I**nverse trig, **A**lgebraic, **T**rig, **E**xponential) to pick \`u\`.
+  - *Partial Fractions:* Splits rational functions \`P(x)/Q(x)\` into simple fractions (always do polynomial long division first if \`deg P >= deg Q\`).
+- **Improper Integrals:** Handled by replacing infinity or a vertical asymptote with a limit variable. Useful rule: \`int_1^inf 1/x^p dx\` converges iff \`p > 1\`, whereas \`int_0^1 1/x^p dx\` converges iff \`p < 1\`.`
+              }
+            ],
+            checklist: [
+              { id: 'calc-c1', text: 'Practice convergence tests for numerical series (Ratio, Root, p-series)', done: false },
+              { id: 'calc-c2', text: 'Review Taylor and Maclaurin series expansions', done: false },
+              { id: 'calc-c3', text: 'Practice L\'Hopital\'s rule for `0/0` and `inf/inf` forms', done: false }
+            ],
+            questions: [
+              {
+                id: 'calc-q1',
+                text: 'For which values of `p` does the p-series `sum 1/n^p` converge?',
+                options: ['`p >= 1`', '`p > 1`', '`0 < p < 1`', 'All `p > 0`'],
+                correct: 1,
+                explanation: 'The p-series converges if and only if `p > 1`. At `p = 1`, it is the harmonic series, which diverges.'
+              },
+              {
+                id: 'calc-q2',
+                text: 'If `sum a_n` converges, what can we conclude about `lim a_n`?',
+                options: ['`lim a_n = 1`', '`lim a_n` may not exist', '`lim a_n = 0`', 'The series is geometric'],
+                correct: 2,
+                explanation: 'By the necessary condition for convergence, `a_n -> 0` must hold (though `a_n -> 0` alone is not sufficient).'
+              }
+            ]
+          },
+          {
+            id: 'algebra',
+            name: 'Algebra',
+            code: 'ALG1',
+            color: 'sky',
+            description: 'Vector spaces, linear transformations, matrices, determinants, and eigenvalues (9 PDFs).',
+            archive: {
+              name: 'Algebra.zip',
+              mime: 'application/zip',
+              compressedBytes: 4511049,
+              totalBytes: 4509569,
+              files: [
+                { id: 'alg-0',     name: 'lecture 0 introduction.pdf',                          bytes: 574068, status: 'Not Started' },
+                { id: 'alg-1',     name: 'lecture 1 vectors in space.pdf',                      bytes: 527121, status: 'Not Started' },
+                { id: 'alg-2-3',   name: 'lecture 2-3 planes and lines in space.pdf',           bytes: 457709, status: 'Not Started' },
+                { id: 'alg-4-5-6', name: 'lecture 4-5-6 Vector Spaces.pdf',                     bytes: 450269, status: 'Not Started' },
+                { id: 'alg-7-8',   name: 'lecture 7-8 Inner Product Spaces.pdf',                bytes: 893690, status: 'Not Started' },
+                { id: 'alg-9',     name: 'lecure 9 Linear Manifolds.pdf',                       bytes: 366291, status: 'Not Started' },
+                { id: 'alg-10',    name: 'lecture 10 Linear Maps.pdf',                          bytes: 429642, status: 'Not Started' },
+                { id: 'alg-11',    name: 'lecture 11. Eigenvalues and eigenvectors.pdf',        bytes: 396017, status: 'Not Started' },
+                { id: 'alg-12',    name: 'lecture 12. Diagonal form. Jordan canonical form.pdf', bytes: 414762, status: 'Not Started' }
+              ]
+            },
+            sections: [
+              {
+                id: 'alg-s1',
+                title: '1. Vectors, Planes & Lines in Space',
+                subtitle: 'Lectures 0–3 • Dot, Cross, Triple Product & Equations',
+                body: `- **Vector Operations in \`R^3\`:** Given \`u = (u1, u2, u3)\` and \`v = (v1, v2, v3)\`, the length (norm) is \`|u| = sqrt(u1^2 + u2^2 + u3^2)\`. Dividing a vector by its length produces a **unit vector** \`u_hat = u / |u|\` of length 1 pointing in the same direction.
+- **Dot (Scalar) Product:** \`u . v = u1*v1 + u2*v2 + u3*v3 = |u||v|cos(theta)\` outputs a single number measuring how much two vectors align. Two non-zero vectors are **orthogonal** (perpendicular) iff \`u . v = 0\`.
+- **Cross (Vector) Product:** \`u x v\` outputs a new vector perpendicular to both \`u\` and \`v\`, computed via a \`3x3\` determinant with \`i, j, k\`. Its magnitude \`|u x v| = |u||v|sin(theta)\` gives the **area of the parallelogram** they span. Vectors are parallel iff \`u x v = 0\`.
+- **Scalar Triple Product:** \`(u, v, w) = u . (v x w) = det[u; v; w]\`. Its absolute value equals the **volume of the parallelepiped** formed by the three vectors. If that volume is zero (\`u . (v x w) = 0\`), the vectors lie flat in the same plane (**coplanar**).
+- **Planes in 3D:** Defined by one point \`M0(x0, y0, z0)\` and one perpendicular normal vector \`n = (A, B, C)\`: \`A(x-x0) + B(y-y0) + C(z-z0) = 0\`.
+- **Lines in 3D:** Defined by one point \`M0\` and one parallel direction vector \`d = (l, m, n)\`: \`x = x0 + l*t\`, \`y = y0 + m*t\`, \`z = z0 + n*t\`.`
+              },
+              {
+                id: 'alg-s2',
+                title: '2. Vector Spaces, Basis & Dimension',
+                subtitle: 'Lectures 4–6 • Subspaces, Independence & Rank',
+                body: `- **Vector Space (\`V\`):** Any mathematical set whose elements ("vectors" — arrows, polynomials, matrices, signals) can be added and scaled while obeying 8 standard axioms (closure, associativity, commutativity, zero vector, additive inverse, distributivity, scalar identity).
+- **Subspace Test:** A non-empty subset \`W\` of \`V\` is a subspace iff it is closed under linear combinations: for all \`u, v in W\` and scalars \`a, b\`, \`a*u + b*v\` stays inside \`W\`. *Quick first check:* if the zero vector \`0\` isn't in \`W\`, it's automatically NOT a subspace!
+- **Linear Independence:** Vectors \`v1, ..., vk\` are linearly independent if none of them is redundant (none can be built from the others). Formally, \`c1*v1 + ... + ck*vk = 0\` forces **all coefficients to be zero** (\`c1 = ... = ck = 0\`).
+- **Span & Basis:** \`span(S)\` is every vector you can reach with linear combinations of \`S\`. A **basis** is the minimal building set: linearly independent *and* spanning all of \`V\`.
+- **Dimension (\`dim V\`):** Every basis of \`V\` has the exact same count of vectors (e.g., \`dim(R^n) = n\`, \`dim(P_n) = n + 1\`).
+- **Grassmann's Formula:** Avoids double-counting the overlap between two subspaces: \`dim(U + W) = dim(U) + dim(W) - dim(U intersect W)\`. The sum is *direct* (\`U (+) W\`) when they only overlap at \`{0}\`.`
+              },
+              {
+                id: 'alg-s3',
+                title: '3. Inner Product Spaces & Linear Maps',
+                subtitle: 'Lectures 7–10 • Gram-Schmidt, Kernel, Image & Rank-Nullity',
+                body: `- **Inner Product (\`<u, v>\`):** Generalizes the dot product so we can measure angles and lengths in abstract vector spaces (e.g., integrals of functions/signals). It induces the norm \`||v|| = sqrt(<v, v>)\`.
+- **Cauchy-Schwarz Inequality:** \`|<u, v>| <= ||u|| * ||v||\` (equality happens iff \`u\` and \`v\` are scalar multiples of each other).
+- **Gram-Schmidt Orthogonalization:** Turns any crooked basis into a clean perpendicular (**orthogonal**) basis by iteratively subtracting each vector's projection onto the already-built orthogonal vectors. Divide each result by its norm to get an **orthonormal** basis.
+- **Linear Map (\`T: V -> W\`):** A function that respects addition and scaling: \`T(u + v) = T(u) + T(v)\` and \`T(c*u) = c*T(u)\`. Between finite-dimensional spaces, every linear map is represented by a matrix \`A\`.
+- **Kernel & Image:**
+  - *Kernel (\`ker T\`):* All inputs squashed to zero, \`{v in V | T(v) = 0}\`. \`T\` is **injective** (one-to-one) iff \`ker(T) = {0}\`.
+  - *Image (\`im T\`):* All reachable outputs, \`{T(v) | v in V}\`. \`T\` is **surjective** (onto) iff \`im(T) = W\`.
+- **Rank-Nullity Theorem:** The input dimension splits cleanly between what survives and what gets crushed to zero: **\`dim(V) = rank(T) + nullity(T)\`**, i.e., \`dim(im T) + dim(ker T) = dim(V)\`.`
+              },
+              {
+                id: 'alg-s4',
+                title: '4. Eigenvalues, Diagonalization & Jordan Form',
+                subtitle: 'Lectures 11–12 • Characteristic Polynomial & Canonical Forms',
+                body: `- **Eigenvalues & Eigenvectors:** Most vectors change direction when multiplied by a matrix \`A\`. An **eigenvector** (\`v != 0\`) is special — it stays on its exact same line and is merely stretched/flipped by its **eigenvalue** \`lambda\`: **\`A * v = lambda * v\`**.
+- **Characteristic Polynomial:** Rewrite as \`(A - lambda*I)v = 0\`. For non-zero \`v\` to exist, the determinant must vanish: \`P(lambda) = det(A - lambda*I) = 0\`. *Fast sanity checks:* **\`sum(lambda_i) = trace(A)\`** and **\`product(lambda_i) = det(A)\`**.
+- **Multiplicities:** *Algebraic multiplicity (AM)* counts how many times \`lambda\` is a root of \`P(lambda)\`. *Geometric multiplicity (GM)* counts how many independent eigenvectors belong to \`lambda\`: \`dim(ker(A - lambda*I))\`. Always \`1 <= GM <= AM\`.
+- **Diagonalization:** \`A = P * D * P^-1\` turns matrix powers \`A^k\` into effortless scalar powers \`D^k\`. It works iff \`A\` has \`n\` independent eigenvectors — i.e., **\`GM = AM\` for every eigenvalue**. (If all eigenvalues are distinct, \`A\` is guaranteed diagonalizable!)
+- **Jordan Canonical Form (JCF):** Even when \`A\` lacks enough eigenvectors to diagonalize, it can be simplified to \`A = P * J * P^-1\`, where \`J\` is block-diagonal with **Jordan blocks** placing \`lambda\` on the main diagonal and \`1\`s right above it.`
+              }
+            ],
+            checklist: [
+              { id: 'alg-c1', text: 'Review Gaussian elimination and matrix rank', done: false },
+              { id: 'alg-c2', text: 'Practice finding eigenvalues and eigenvectors of 2x2 and 3x3 matrices', done: false }
+            ],
+            questions: [
+              {
+                id: 'alg-q1',
+                text: 'Two non-zero vectors `u` and `v` are orthogonal if and only if:',
+                options: ['`u x v = 0`', '`u . v = 0`', '`u + v = 0`', '`|u| = |v|`'],
+                correct: 1,
+                explanation: 'The dot product is `|u||v|cos(theta)`. It equals zero when `theta = 90 deg` (orthogonal).'
+              },
+              {
+                id: 'alg-q2',
+                text: 'What equation gives the eigenvalues `lambda` of a square matrix `A`?',
+                options: ['`det(A) = lambda`', '`det(A - lambda*I) = 0`', '`A + lambda*I = 0`', '`trace(A) = 0`'],
+                correct: 1,
+                explanation: 'Non-trivial solutions to `(A - lambda*I)v = 0` exist only when the matrix is singular, i.e., `det(A - lambda*I) = 0`.'
+              }
+            ]
+          },
+          {
+            id: 'physics',
+            name: 'Physics',
+            code: 'PHY1',
+            color: 'violet',
+            description: 'Mechanics, oscillations, waves, thermodynamics, and electromagnetism (8 files).',
+            archive: {
+              name: 'Physics.zip',
+              mime: 'application/zip',
+              compressedBytes: 48504193,
+              totalBytes: 48502913,
+              files: [
+                { id: 'phy-1', name: 'Essential physics for engineers_compressed.pdf',       bytes: 9458227,  status: 'Not Started' },
+                { id: 'phy-2', name: 'Exemple de intrebari examen FIZICA I+Fizica II.pdf',   bytes: 361392,   status: 'Not Started' },
+                { id: 'phy-3', name: 'Fizica pentru ingineri_Cartea.pdf',                    bytes: 6417525,  status: 'Not Started' },
+                { id: 'phy-4', name: 'Fizica-note de curs.pdf',                              bytes: 9955335,  status: 'Not Started' },
+                { id: 'phy-5', name: 'Physics-lecture notes.pdf',                            bytes: 18329531, status: 'Not Started' },
+                { id: 'phy-6', name: 'Probleme Seminar Fizica I+II.pdf',                     bytes: 3875867,  status: 'Not Started' },
+                { id: 'phy-7', name: 'Test Fizica I ETTI_EN.docx',                           bytes: 41548,    status: 'Not Started' },
+                { id: 'phy-8', name: 'Test Fizica II ETTI_EN.doc',                           bytes: 63488,    status: 'Not Started' }
+              ]
+            },
+            sections: [
+              {
+                id: 'phy-s1',
+                title: '1. Kinematics, Dynamics & Conservation Laws',
+                subtitle: 'Mechanics • Newton, Work-Energy & Momentum',
+                body: `- **Kinematics:** Describes motion without asking what caused it. Velocity is the rate of change of position (\`v = dr/dt\`), and acceleration is the rate of change of velocity (\`a = dv/dt\`). Under constant acceleration: \`v = v0 + a*t\` and \`x = x0 + v0*t + 0.5*a*t^2\`.
+- **Newton's Laws:** 1st law defines inertial frames (an object keeps constant velocity unless pushed). 2nd law links net force to acceleration/momentum change (**\`F_net = m * a = dp/dt\`**). 3rd law states forces always come in equal, opposite pairs acting on *different* bodies (\`F_12 = -F_21\`).
+- **Work & Kinetic Energy:** Work \`W = int F . dr\` measures energy transferred by a force over distance. The **Work-Energy Theorem** says \`W_net = delta K\`, where \`K = 0.5 * m * v^2\`. Power is the rate of doing work: \`P = dW/dt = F . v\`.
+- **Conservation of Mechanical Energy:** When only conservative forces act (like gravity \`U = mgh\` or an ideal spring \`U = 0.5*k*x^2\`), kinetic and potential energy trade back and forth without loss: **\`K_1 + U_1 = K_2 + U_2\`**.
+- **Linear Momentum & Collisions:** \`p = m * v\`. Whenever net external force is zero, total momentum is conserved. *Elastic collisions* bounce cleanly (conserving both \`p\` and \`K\`); *inelastic collisions* lose kinetic energy to heat/deformation (conserving only \`p\`).`
+              },
+              {
+                id: 'phy-s2',
+                title: '2. Oscillations & Mechanical Waves',
+                subtitle: 'SHM • Damping, Resonance & Wave Equation',
+                body: `- **Simple Harmonic Motion (SHM):** Arises whenever a restoring force pulls proportionally back toward equilibrium (\`F = -k*x\`), producing \`d^2x/dt^2 + omega^2 * x = 0\`, solved by **\`x(t) = A * cos(omega*t + phi)\`**.
+- **SHM Parameters:** Angular frequency \`omega = 2*pi*f = 2*pi/T\`. Mass-spring system: \`omega = sqrt(k/m)\` (stiffer spring = faster oscillation). Simple pendulum (small angles): \`omega = sqrt(g/l)\` (mass cancels out!). Total energy: \`E = 0.5 * k * A^2\`.
+- **Damped Oscillations:** Real friction/drag (\`-b*v\`) bleeds energy away, causing the amplitude to decay exponentially: \`x(t) = A * e^(-gamma*t) * cos(omega_d*t + phi)\`. Three regimes: *underdamped* (oscillates while fading), *critically damped* (returns to zero fastest without overshoot), and *overdamped* (creeps slowly back).
+- **Forced Oscillations & Resonance:** Pushing a system near its natural frequency \`omega_0\` feeds energy in sync with its motion, causing the **amplitude to spike dramatically** (resonance).
+- **Mechanical Waves:** Propagate energy without carrying matter forward. Wave speed **\`v = lambda * f = omega / k\`**, with wavenumber \`k = 2*pi / lambda\`. Longitudinal waves (sound) oscillate parallel to travel; transverse waves oscillate perpendicular.`
+              },
+              {
+                id: 'phy-s3',
+                title: '3. Thermodynamics Essentials',
+                subtitle: 'Ideal Gas • Laws 1 & 2 • Processes & Entropy',
+                body: `- **Ideal Gas Law:** Connects macroscopic pressure, volume, and temperature (always in **Kelvin**!): **\`P * V = n * R * T = N * k_B * T\`**, with \`R = 8.314 J/(mol*K)\`.
+- **Internal Energy:** For an ideal gas, internal energy \`U\` depends *solely* on temperature \`T\` and degrees of freedom \`i\`: \`U = (i/2) * n * R * T\` (\`i = 3\` monatomic, \`i = 5\` diatomic).
+- **1st Law of Thermodynamics:** Simply energy conservation accounting for heat \`Q\` added and work \`W = int P dV\` done *by* the gas: **\`delta U = Q - W\`**.
+- **4 Classic Processes:**
+  - *Isothermal (\`T = const\`):* Internal energy doesn't change (\`delta U = 0\`), so all heat becomes work: \`Q = W = nRT * ln(V_2/V_1)\`.
+  - *Isochoric (\`V = const\`):* Volume doesn't move, so \`W = 0\` and \`Q = delta U = n*C_V*delta T\`.
+  - *Isobaric (\`P = const\`):* Constant pressure gives \`W = P * delta V\` and \`Q = n*C_P*delta T\`.
+  - *Adiabatic (\`Q = 0\`):* Insulated (no heat exchange), so \`P * V^gamma = const\` with \`gamma = C_P / C_V\`.
+- **2nd Law & Entropy:** Entropy \`S\` tracks energy dispersal (\`dS = dQ_rev / T\`). In any isolated system, total entropy can never decrease: **\`delta S >= 0\`**. Carnot sets the theoretical ceiling for heat-engine efficiency: \`eta_max = 1 - T_cold / T_hot\`.`
+              },
+              {
+                id: 'phy-s4',
+                title: '4. Electromagnetism & Maxwell\'s Equations',
+                subtitle: 'Electrostatics • Magnetism • Induction • EM Waves',
+                body: `- **Coulomb's Law:** Like charges repel, opposites attract, dropping off with the square of distance: \`F = k * |q1*q2| / r^2\`, where \`k = 1 / (4*pi*epsilon_0)\`. The electric field is the force per unit positive charge: \`E = F / q\`.
+- **Gauss's Law (Electric):** Electric flux exiting any closed imaginary surface equals the net charge trapped inside divided by \`epsilon_0\`: \`Phi_E = oint E . dA = Q_enc / epsilon_0\`.
+- **Magnetic Force (Lorentz):** A stationary charge feels no magnetic force — only *moving* charges do, and the force pushes perpendicular to both \`v\` and \`B\`: \`F = q*(E + v x B)\`.
+- **Ampere-Maxwell Law:** Magnetic fields are generated not only by electric currents, but also by **changing electric flux** (displacement current).
+- **Faraday's Law of Induction:** Moving a magnet or changing magnetic flux through a loop induces a voltage (**EMF**): **\`EMF = -dPhi_B / dt\`**. The minus sign (**Lenz's Law**) reflects energy conservation: the induced current always creates a field that *opposes* the change causing it.
+- **EM Waves:** Faraday + Ampere-Maxwell create a self-sustaining chain where changing \`E\` makes \`B\` and changing \`B\` makes \`E\`, propagating through vacuum at light speed **\`c = 1 / sqrt(mu_0 * epsilon_0) ≈ 3 * 10^8 m/s\`**.`
+              }
+            ],
+            checklist: [
+              { id: 'phy-c1', text: 'Review harmonic oscillation equations and SI units', done: false },
+              { id: 'phy-c2', text: 'Solve sample problems from `Probleme Seminar Fizica I+II.pdf`', done: false }
+            ],
+            questions: [
+              {
+                id: 'phy-q1',
+                text: 'In simple harmonic motion `x(t) = A cos(omega*t + phi)`, how is `omega` related to frequency `f`?',
+                options: ['`omega = f / (2*pi)`', '`omega = 2*pi*f`', '`omega = pi*f`', '`omega = 1 / f`'],
+                correct: 1,
+                explanation: 'Angular frequency `omega` is measured in radians per second: `omega = 2*pi*f = 2*pi/T`.'
+              },
+              {
+                id: 'phy-q2',
+                text: 'Which law states that a changing magnetic flux induces an electromotive force (EMF)?',
+                options: ['Coulomb\'s Law', 'Ideal Gas Law', 'Faraday\'s Law of Induction', 'Newton\'s 2nd Law'],
+                correct: 2,
+                explanation: 'Faraday\'s law states `EMF = -dPhi_B / dt`, where the minus sign reflects Lenz\'s law.'
+              }
+            ]
+          }
+        ]
+      };
+
+      // --- State ---
+      let state = loadState();
+      let currentView = 'dashboard'; // 'dashboard' | 'formulas' | 'subject'
+      let activeClassId = null;
+      let activeTab = 'guide'; // 'guide' | 'formulas' | 'quiz' | 'checklist'
+      let searchQuery = '';
+      let globalFormulaSearch = '';
+      let globalFormulaClassFilter = 'all';
+      let subjectFormulaSearch = '';
+      let currentJokeIdx = 0;
+
+      const UNFUNNY_JOKES = [
+        { setup: 'Why do C programmers wear glasses?', punchline: 'Because they can\'t C#.' },
+        { setup: 'What did the resistor say to the battery?', punchline: 'I\'m just trying to limit the drama here.' },
+        { setup: 'Why was the matrix so calm during the exam?', punchline: 'It had already been diagonalized.' },
+        { setup: 'What is a capacitor\'s favorite type of music?', punchline: 'AC/DC… mostly DC when it\'s blocking it.' },
+        { setup: 'Why did the calculus student break up with the harmonic series?', punchline: 'It just kept diverging from the truth.' },
+        { setup: 'How do you comfort a JavaScript bug?', punchline: 'You console it. Wait, wrong class—this is C++.' },
+        { setup: 'What did the inductor say when the switch closed?', punchline: 'Give me a second, I can\'t change that fast.' },
+        { setup: 'Why don\'t parallel lines ever get invited to parties?', punchline: 'They have so much in common, yet they never meet.' },
+        { setup: 'Why did the pointer get lost?', punchline: 'Someone forgot to initialize it and now it\'s hanging around NULL.' },
+        { setup: 'What\'s a physicist\'s favorite snack?', punchline: 'Fission chips.' }
+      ];
+
+      let quizMode = 'single'; // 'single' | 'all'
+      let quizOrder = [];
+      let currentQuizIdx = 0;
+      let quizAnswers = {};
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatKB(bytes) {
+        if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        return (bytes / 1024).toFixed(1) + ' KB';
+      }
+
+      function isFormulaToken(expr) {
+        const s = expr.trim();
+        if (!s || s.length < 2) return false;
+        // Skip common C/C++ syntax tokens so only math/engineering formulas get the amber highlight
+        if (/^(int|char|float|double|long|short|void|struct|union|enum|const|nullptr|NULL|EOF|FILE|std::|fopen|fclose|malloc|calloc|realloc|free|sizeof|assert|static_assert|break|continue|goto|return|while|for|do|if|else|switch|and|or|not|bitand|bitor|xor|compl|inline|typedef|using|#include|#define|#if|#ifdef|#ifndef|#endif|#pragma)/i.test(s)) return false;
+        if (/[=<>+\-*/^]|sum|lim|int_|det|tau|omega|lambda|Phi|EMF|sqrt|ln|sin|cos|trace|dim|rank|nullity|ker|im|sup|inf|delta/i.test(s)) return true;
+        return false;
+      }
+
+      // Convert plain-text formulas into LaTeX so KaTeX renders stacked fractions, roots & symbols
+      function formulaToLatex(expr) {
+        let s = expr.trim();
+        // Normalize spacing around operators and handle common special patterns first
+        s = s
+          .replace(/≈/g, '\\approx ')
+          .replace(/<=/g, '\\le ')
+          .replace(/>=/g, '\\ge ')
+          .replace(/!=/g, '\\neq ')
+          .replace(/<->/g, '\\leftrightarrow ')
+          .replace(/->/g, '\\to ')
+          .replace(/\binf\b/g, '\\infty')
+          .replace(/\bsum_/g, '\\sum_')
+          .replace(/\bsum\b/g, '\\sum ')
+          .replace(/\boint\b/g, '\\oint ')
+          .replace(/\bint_/g, '\\int_')
+          .replace(/\bdelta\s*/gi, '\\Delta ')
+          .replace(/\blambda(?=_|\b)/g, '\\lambda')
+          .replace(/\bLambda(?=_|\b)/g, '\\Lambda')
+          .replace(/\bomega(?=_|\b)/g, '\\omega')
+          .replace(/\bepsilon(?=_|\b)/g, '\\varepsilon')
+          .replace(/\bmu(?=_|\b)/g, '\\mu')
+          .replace(/\brho(?=_|\b)/g, '\\rho')
+          .replace(/\btau(?=_|\b)/g, '\\tau')
+          .replace(/\bphi(?=_|\b)/g, '\\phi')
+          .replace(/\bPhi(?=_|\b)/g, '\\Phi')
+          .replace(/\btheta(?=_|\b)/g, '\\theta')
+          .replace(/\bgamma(?=_|\b)/g, '\\gamma')
+          .replace(/\beta(?=_|\b)/g, '\\eta')
+          .replace(/\bpi(?=_|\b)/g, '\\pi')
+          .replace(/\b(lim|sin|cos|tan|ln|det|trace|dim|rank|nullity|ker|im|sup|inf)\b/g, '\\text{$1}');
+
+        // Fix common subscripted/exponentiated notation
+        s = s
+          .replace(/\^(\([^()]+\))/g, (_, g) => `^{${g.slice(1, -1)}}`)
+          .replace(/\^([a-zA-Z0-9+\-\\]+)/g, '^{$1}')
+          .replace(/_\{([^}]+)\}/g, '_{$1}')
+          .replace(/_([a-zA-Z0-9]+)/g, '_{$1}');
+
+        // Replace multiplication asterisk with \cdot
+        s = s.replace(/\*/g, ' \\cdot ');
+
+        // Convert divisions inside sqrt(...) first so sqrt(g/l) -> \sqrt{\frac{g}{l}}
+        s = s.replace(/sqrt\(([^()]+)\)/g, (_, inner) => {
+          const innerWithFrac = inner.replace(/([A-Za-z0-9_\\^{}]+)\s*\/\s*([A-Za-z0-9_\\^{}]+)/g, '\\frac{$1}{$2}');
+          return `\\sqrt{${innerWithFrac}}`;
+        });
+
+        // Convert parenthesized divisions like (a - b) / (c - d) -> \frac{a - b}{c - d}
+        s = s.replace(/\(([^()]+)\)\s*\/\s*\(([^()]+)\)/g, '\\frac{$1}{$2}');
+        // Convert (a + b) / c -> \frac{a + b}{c}
+        s = s.replace(/\(([^()]+)\)\s*\/\s*(\\sqrt\{[^{}]+\}|[A-Za-z0-9_\\^{}]+)/g, '\\frac{$1}{$2}');
+        // Convert a / (b + c) -> \frac{a}{b + c}
+        s = s.replace(/(\\sqrt\{[^{}]+\}|[A-Za-z0-9_\\^{}]+)\s*\/\s*\(([^()]+)\)/g, '\\frac{$1}{$2}');
+        // Convert simple token/token divisions including \sqrt{...}
+        s = s.replace(/(\\sqrt\{[^{}]+\}|[A-Za-z0-9_\\^{}]+)\s*\/\s*(\\sqrt\{[^{}]+\}|[A-Za-z0-9_\\^{}]+)/g, '\\frac{$1}{$2}');
+
+        // Restore \lim so it stacks properly with _{x\to a}
+        s = s.replace(/\\text\{lim\}/g, '\\lim');
+        return s;
+      }
+
+      function renderMathHtml(expr, displayMode = false) {
+        if (window.katex && typeof window.katex.renderToString === 'function') {
+          try {
+            return window.katex.renderToString(formulaToLatex(expr), {
+              throwOnError: false,
+              displayMode
+            });
+          } catch (e) {
+            return escapeHtml(expr);
+          }
+        }
+        return escapeHtml(expr);
+      }
+
+      function extractFormulasFromClass(cls) {
+        const seen = new Set();
+        const results = [];
+        (cls.sections || []).forEach(sec => {
+          const re = /`([^`]+)`/g;
+          let m;
+          const body = sec.body || '';
+          while ((m = re.exec(body)) !== null) {
+            const expr = m[1].trim();
+            if (!isFormulaToken(expr)) continue;
+            const key = expr.toLowerCase();
+            if (seen.has(key)) continue;
+            seen.add(key);
+            // Grab the surrounding line as brief context
+            const lineStart = body.lastIndexOf('\n', m.index) + 1;
+            const lineEnd = body.indexOf('\n', m.index);
+            const rawLine = body.slice(lineStart, lineEnd === -1 ? body.length : lineEnd).trim().replace(/^[-*]\s+/, '');
+            // Derive a clean formula name from the nearest preceding bold label or section title
+            const beforeInLine = body.slice(lineStart, m.index);
+            const boldMatches = [...beforeInLine.matchAll(/\*\*([^*:]+):?\*\*/g)];
+            let name = boldMatches.length > 0
+              ? boldMatches[boldMatches.length - 1][1].replace(/[:.]$/, '').trim()
+              : '';
+            if (!name || name.length > 48) {
+              const labelMatch = beforeInLine.match(/([A-Za-z][A-Za-z0-9'()/\- ]{2,34}):\s*$/);
+              if (labelMatch) name = labelMatch[1].trim();
+            }
+            if (!name) {
+              name = sec.title.replace(/^\d+\.\s*/, '');
+            }
+            results.push({
+              name,
+              expr,
+              context: rawLine,
+              sectionTitle: sec.title,
+              classId: cls.id,
+              className: cls.name,
+              classCode: cls.code,
+              classColor: cls.color
+            });
+          }
+        });
+        return results;
+      }
+
+      function getAllFormulas() {
+        return state.classes.flatMap(cls => extractFormulasFromClass(cls));
+      }
+
+      const FORMULA_NAMES = {
+        'c2 = c1 + 1': "Two's Complement (C2)",
+        '-2^(n-1)': "Signed Integer Min (n bits)",
+        '2^(n-1) - 1': "Signed Integer Max (n bits)",
+        '(-1)^s * 1.frac * 2^(exp - bias)': "IEEE 754 Floating-Point Value",
+        'n * sizeof(t)': "Pointer Arithmetic Byte Step",
+        '#define sq(x) ((x)*(x))': "Safe Square Macro",
+        'v = i * r': "Ohm's Law",
+        'p = v * i = i^2 * r = v^2 / r': "Electrical Power Dissipation",
+        'r = rho * l / a': "Wire Resistance",
+        'g = 1 / r': "Conductance",
+        'g_eq = g1 + g2': "Parallel Conductance",
+        'c = epsilon * a / d': "Parallel-Plate Capacitance",
+        'q = c * v': "Capacitor Charge",
+        'i(t) = c * dv/dt': "Capacitor Current",
+        'w_c = 0.5 * c * v^2': "Capacitor Stored Energy",
+        'lambda = l * i': "Magnetic Flux Linkage",
+        'v(t) = l * di/dt': "Inductor Voltage",
+        'w_l = 0.5 * l * i^2': "Inductor Stored Energy",
+        'r_eq = r1 + r2': "Series Resistance",
+        '1/r_eq = 1/r1 + 1/r2': "Parallel Resistance",
+        'c_eq = c1 + c2': "Parallel Capacitance",
+        '1/c_eq = 1/c1 + 1/c2': "Series Capacitance",
+        'x_c = 1 / (omega * c)': "Capacitive Reactance",
+        'x_l = omega * l': "Inductive Reactance",
+        'v_c(0^-) = v_c(0^+)': "Capacitor Voltage Continuity",
+        'i_l(0^-) = i_l(0^+)': "Inductor Current Continuity",
+        'tau = r_th * c': "RC Time Constant",
+        'tau = l / r_th': "RL Time Constant",
+        'x(t) = x(inf) + [x(0^+) - x(inf)] * e^(-t / tau)': "First-Order Transient Step Response",
+        'q = x_l / r': "Inductor Quality Factor",
+        'lim (1 + 1/n)^n = e': "Euler's Number Limit",
+        'lim (sin x)/x = 1': "Fundamental Trig Limit",
+        'lim (e^x - 1)/x = 1': "Exponential Limit",
+        'lim ln(1+x)/x = 1': "Natural Log Limit",
+        'a / (1 - r)': "Geometric Series Sum",
+        'sum 1/n^p': "p-Series",
+        'l = lim |a_(n+1) / a_n|': "Ratio Test (D'Alembert)",
+        'l = lim |a_n|^(1/n)': "Root Test (Cauchy)",
+        "f'(a) = lim_{h->0} (f(a+h) - f(a)) / h": "Definition of the Derivative",
+        "f'(c) = (f(b) - f(a)) / (b - a)": "Lagrange Mean Value Theorem",
+        "(f(b) - f(a)) / (g(b) - g(a)) = f'(c) / g'(c)": "Cauchy Mean Value Theorem",
+        "lim f(x)/g(x) = lim f'(x)/g'(x)": "L'Hopital's Rule",
+        'f(x) = sum_{k=0}^n f^(k)(a)/k! * (x-a)^k + r_n(x)': "Taylor Polynomial Expansion",
+        'int_a^b f(x)dx = f(b) - f(a)': "Fundamental Theorem of Calculus (Leibniz-Newton)",
+        'int u dv = u*v - int v du': "Integration by Parts",
+        'int_1^inf 1/x^p dx': "Improper Integral (at Infinity)",
+        'int_0^1 1/x^p dx': "Improper Integral (at Zero)",
+        '|u| = sqrt(u1^2 + u2^2 + u3^2)': "Vector Magnitude (Norm)",
+        'u_hat = u / |u|': "Unit Vector",
+        'u . v = u1*v1 + u2*v2 + u3*v3 = |u||v|cos(theta)': "Dot (Scalar) Product",
+        '|u x v| = |u||v|sin(theta)': "Cross Product Magnitude (Parallelogram Area)",
+        '(u, v, w) = u . (v x w) = det[u; v; w]': "Scalar Triple Product",
+        'a(x-x0) + b(y-y0) + c(z-z0) = 0': "Equation of a Plane in 3D",
+        'dim(u + w) = dim(u) + dim(w) - dim(u intersect w)': "Grassmann's Dimension Formula",
+        '||v|| = sqrt(<v, v>)': "Induced Inner-Product Norm",
+        '|<u, v>| <= ||u|| * ||v||': "Cauchy-Schwarz Inequality",
+        'dim(v) = rank(t) + nullity(t)': "Rank-Nullity Theorem",
+        'a * v = lambda * v': "Eigenvalue Equation",
+        'p(lambda) = det(a - lambda*i) = 0': "Characteristic Equation",
+        'sum(lambda_i) = trace(a)': "Trace-Eigenvalue Identity",
+        'product(lambda_i) = det(a)': "Determinant-Eigenvalue Identity",
+        'a = p * d * p^-1': "Matrix Diagonalization",
+        'a = p * j * p^-1': "Jordan Canonical Form",
+        'v = dr/dt': "Instantaneous Velocity",
+        'a = dv/dt': "Instantaneous Acceleration",
+        'v = v0 + a*t': "Velocity (Constant Acceleration)",
+        'x = x0 + v0*t + 0.5*a*t^2': "Position (Constant Acceleration)",
+        'f_net = m * a = dp/dt': "Newton's Second Law",
+        'f_12 = -f_21': "Newton's Third Law",
+        'w = int f . dr': "Mechanical Work",
+        'k = 0.5 * m * v^2': "Kinetic Energy",
+        'p = dw/dt = f . v': "Mechanical Power",
+        'k_1 + u_1 = k_2 + u_2': "Conservation of Mechanical Energy",
+        'p = m * v': "Linear Momentum",
+        'd^2x/dt^2 + omega^2 * x = 0': "SHM Differential Equation",
+        'x(t) = a * cos(omega*t + phi)': "SHM Position Function",
+        'omega = 2*pi*f = 2*pi/t': "Angular Frequency",
+        'omega = sqrt(k/m)': "Mass-Spring Angular Frequency",
+        'omega = sqrt(g/l)': "Simple Pendulum Angular Frequency",
+        'e = 0.5 * k * a^2': "Total SHM Energy",
+        'x(t) = a * e^(-gamma*t) * cos(omega_d*t + phi)': "Damped Oscillation Equation",
+        'v = lambda * f = omega / k': "Wave Speed",
+        'k = 2*pi / lambda': "Wavenumber",
+        'p * v = n * r * t = n * k_b * t': "Ideal Gas Law",
+        'u = (i/2) * n * r * t': "Ideal Gas Internal Energy",
+        'delta u = q - w': "First Law of Thermodynamics",
+        'q = w = nrt * ln(v_2/v_1)': "Isothermal Work & Heat",
+        'q = delta u = n*c_v*delta t': "Isochoric Heat Transfer",
+        'w = p * delta v': "Isobaric Work",
+        'p * v^gamma = const': "Adiabatic Process Equation",
+        'ds = dq_rev / t': "Entropy Change",
+        'eta_max = 1 - t_cold / t_hot': "Carnot Maximum Efficiency",
+        'f = k * |q1*q2| / r^2': "Coulomb's Law",
+        'e = f / q': "Electric Field Strength",
+        'phi_e = oint e . da = q_enc / epsilon_0': "Gauss's Law (Electric)",
+        'f = q*(e + v x b)': "Lorentz Force",
+        'emf = -dphi_b / dt': "Faraday's Law of Induction",
+        'c = 1 / sqrt(mu_0 * epsilon_0) ≈ 3 * 10^8 m/s': "Speed of Light in Vacuum"
+      };
+
+      function extractFormulasFromClass(cls) {
+        const seen = new Set();
+        const results = [];
+        (cls.sections || []).forEach(sec => {
+          const re = /`([^`]+)`/g;
+          let m;
+          const body = sec.body || '';
+          while ((m = re.exec(body)) !== null) {
+            const expr = m[1].trim();
+            if (!isFormulaToken(expr)) continue;
+            const key = expr.toLowerCase();
+            if (seen.has(key)) continue;
+            seen.add(key);
+            // Grab the surrounding line as brief context
+            const lineStart = body.lastIndexOf('\n', m.index) + 1;
+            const lineEnd = body.indexOf('\n', m.index);
+            const rawLine = body.slice(lineStart, lineEnd === -1 ? body.length : lineEnd).trim().replace(/^[-*]\s+/, '');
+            // Look up explicit formula name first, then fall back to nearest label or section title
+            let name = FORMULA_NAMES[key] || '';
+            if (!name) {
+              const beforeInLine = body.slice(lineStart, m.index);
+              const boldMatches = [...beforeInLine.matchAll(/\*\*([^*:]+):?\*\*/g)];
+              name = boldMatches.length > 0
+                ? boldMatches[boldMatches.length - 1][1].replace(/[:.]$/, '').trim()
+                : '';
+              if (!name || name.length > 48) {
+                const labelMatch = beforeInLine.match(/([A-Za-z][A-Za-z0-9'()/\- ]{2,34}):\s*$/);
+                if (labelMatch) name = labelMatch[1].trim();
+              }
+              if (!name) {
+                name = sec.title.replace(/^\d+\.\s*/, '');
+              }
+            }
+            results.push({
+              name,
+              expr,
+              context: rawLine,
+              sectionTitle: sec.title,
+              classId: cls.id,
+              className: cls.name,
+              classCode: cls.code,
+              classColor: cls.color
+            });
+          }
+        });
+        return results;
+      }
+
+      function formatInline(text) {
+        let html = escapeHtml(text);
+        html = html.replace(/`([^`]+)`/g, (_, rawExpr) => {
+          const decoded = rawExpr
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/&amp;/g, '&')
+            .replace(/&quot;/g, '"')
+            .replace(/&#39;/g, "'");
+          if (isFormulaToken(decoded)) {
+            return `<span class="inline-block px-1.5 py-0.5 mx-0.5 rounded-md bg-slate-100 dark:bg-slate-800/80 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700">${renderMathHtml(decoded, false)}</span>`;
+          }
+          return `<code class="font-mono text-[0.86em] px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 border border-slate-200/80 dark:border-slate-700/80">${rawExpr}</code>`;
+        });
+        html = html.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-slate-900 dark:text-white">$1</strong>');
+        return html;
+      }
+
+      function formatBody(body) {
+        const lines = (body || '').split('\n');
+        let html = '';
+        let inList = false;
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) {
+            if (inList) { html += '</ul>'; inList = false; }
+            continue;
+          }
+          if (line.startsWith('- ') || line.startsWith('* ')) {
+            if (!inList) {
+              html += '<ul class="space-y-2 list-disc pl-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300 marker:text-indigo-500">';
+              inList = true;
+            }
+            html += `<li>${formatInline(line.slice(2))}</li>`;
+          } else {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += `<p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300 mb-2">${formatInline(line)}</p>`;
+          }
+        }
+        if (inList) html += '</ul>';
+        return html;
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.classes) && parsed.classes.length > 0) {
+              return parsed;
+            }
+          }
+        } catch (e) {
+          console.warn('Could not load saved data, using defaults.', e);
+        }
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast('Storage full — consider exporting JSON.');
+        }
+      }
+
+      function getActiveClass() {
+        return state.classes.find(c => c.id === activeClassId) || null;
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toast.classList.add('hidden'), 2400);
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      // --- Theme ---
+      function applyTheme(isDark) {
+        document.documentElement.classList.toggle('dark', isDark);
+        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+        const sunIcon = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg><span>Light</span>';
+        const moonIcon = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg><span>Dark</span>';
+        const icon = isDark ? sunIcon : moonIcon;
+        const desktopBtn = document.getElementById('themeToggleDesktop');
+        const mobileBtn = document.getElementById('themeToggleMobile');
+        if (desktopBtn) desktopBtn.innerHTML = icon;
+        if (mobileBtn) mobileBtn.innerHTML = icon;
+      }
+
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      applyTheme(savedTheme ? savedTheme === 'dark' : true);
+
+      function toggleTheme() {
+        applyTheme(!document.documentElement.classList.contains('dark'));
+      }
+      document.getElementById('themeToggleDesktop')?.addEventListener('click', toggleTheme);
+      document.getElementById('themeToggleMobile')?.addEventListener('click', toggleTheme);
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      function openSidebar() { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); }
+      function closeSidebar() { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); }
+      document.getElementById('mobileMenuBtn').addEventListener('click', openSidebar);
+      document.getElementById('closeSidebarBtn').addEventListener('click', closeSidebar);
+      backdrop.addEventListener('click', closeSidebar);
+
+      // --- Navigation ---
+      function goDashboard() {
+        currentView = 'dashboard';
+        activeClassId = null;
+        closeSidebar();
+        renderAll();
+      }
+
+      function goFormulas() {
+        currentView = 'formulas';
+        activeClassId = null;
+        closeSidebar();
+        renderAll();
+      }
+
+      function goSubject(classId, tab = 'guide') {
+        currentView = 'subject';
+        activeClassId = classId;
+        activeTab = tab;
+        searchQuery = '';
+        subjectFormulaSearch = '';
+        document.getElementById('sectionSearchInput').value = '';
+        const sfInput = document.getElementById('subjectFormulaSearchInput');
+        if (sfInput) sfInput.value = '';
+        quizAnswers = {};
+        syncQuizOrder(false);
+        closeSidebar();
+        renderAll();
+      }
+
+      function syncQuizOrder(shuffle = false) {
+        const cls = getActiveClass();
+        const len = cls ? cls.questions.length : 0;
+        quizOrder = Array.from({ length: len }, (_, i) => i);
+        if (shuffle) {
+          for (let i = quizOrder.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [quizOrder[i], quizOrder[j]] = [quizOrder[j], quizOrder[i]];
+          }
+        }
+        currentQuizIdx = 0;
+      }
+
+      function renderAll() {
+        document.getElementById('dashboardView').classList.toggle('hidden', currentView !== 'dashboard');
+        document.getElementById('formulasView').classList.toggle('hidden', currentView !== 'formulas');
+        document.getElementById('subjectView').classList.toggle('hidden', currentView !== 'subject');
+        renderSidebar();
+        renderBreadcrumb();
+        if (currentView === 'dashboard') renderDashboard();
+        else if (currentView === 'formulas') renderGlobalFormulas();
+        else renderSubject();
+      }
+
+      function renderSidebar() {
+        const dashBtn = document.getElementById('navDashboardBtn');
+        const isDash = currentView === 'dashboard';
+        dashBtn.className = `w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition ${
+          isDash
+            ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-200'
+            : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+        }`;
+
+        const fBtn = document.getElementById('navFormulasBtn');
+        const isForm = currentView === 'formulas';
+        fBtn.className = `w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition ${
+          isForm
+            ? 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-200'
+            : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+        }`;
+        document.getElementById('sidebarFormulaCount').textContent = String(getAllFormulas().length);
+
+        const list = document.getElementById('sidebarClassList');
+        list.innerHTML = state.classes.map(cls => {
+          const active = currentView === 'subject' && cls.id === activeClassId;
+          const colors = COLOR_MAP[cls.color] || COLOR_MAP.indigo;
+          const countLabel = cls.archive
+            ? `${cls.archive.files.length} files`
+            : `${cls.sections.length} sec`;
+          return `
+            <button type="button" data-nav-class="${escapeHtml(cls.id)}" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition ${
+              active
+                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-200 font-semibold'
+                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+            }">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 ${colors.dot}"></span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm truncate">${escapeHtml(cls.name)}</div>
+                <div class="text-[11px] font-normal text-slate-500 dark:text-slate-400">${escapeHtml(cls.code)} • ${countLabel} • ${cls.questions.length} Qs</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        list.querySelectorAll('[data-nav-class]').forEach(btn => {
+          btn.addEventListener('click', () => goSubject(btn.getAttribute('data-nav-class'), 'guide'));
+        });
+      }
+
+      function renderBreadcrumb() {
+        const bc = document.getElementById('breadcrumb');
+        if (!bc) return;
+        if (currentView === 'dashboard') {
+          bc.innerHTML = `<span class="text-slate-900 dark:text-white font-semibold">Dashboard</span>`;
+        } else if (currentView === 'formulas') {
+          bc.innerHTML = `<button type="button" id="bcHomeBtn" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Dashboard</button><span>/</span><span class="text-slate-900 dark:text-white font-semibold">Formula Sheet</span>`;
+          document.getElementById('bcHomeBtn')?.addEventListener('click', goDashboard);
+        } else {
+          const cls = getActiveClass();
+          bc.innerHTML = `<button type="button" id="bcHomeBtn" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Dashboard</button><span>/</span><span class="text-slate-900 dark:text-white font-semibold">${escapeHtml(cls ? cls.name : '')}</span>`;
+          document.getElementById('bcHomeBtn')?.addEventListener('click', goDashboard);
+        }
+      }
+
+      function renderJoke(animate = false) {
+        const joke = UNFUNNY_JOKES[currentJokeIdx % UNFUNNY_JOKES.length];
+        const setupEl = document.getElementById('jokeSetup');
+        const punchEl = document.getElementById('jokePunchline');
+        const counterEl = document.getElementById('jokeCounter');
+        if (!setupEl || !punchEl || !counterEl) return;
+        counterEl.textContent = `${(currentJokeIdx % UNFUNNY_JOKES.length) + 1} / ${UNFUNNY_JOKES.length}`;
+        setupEl.textContent = joke.setup;
+        punchEl.textContent = joke.punchline;
+        if (animate) {
+          setupEl.classList.remove('joke-swap');
+          punchEl.classList.remove('joke-swap');
+          void setupEl.offsetWidth;
+          setupEl.classList.add('joke-swap');
+          punchEl.classList.add('joke-swap');
+        }
+      }
+
+      function renderDashboard() {
+        const totalClasses = state.classes.length;
+        const totalQuestions = state.classes.reduce((acc, c) => acc + (c.questions || []).length, 0);
+        const totalChecklist = state.classes.reduce((acc, c) => acc + (c.checklist || []).length, 0);
+        const doneChecklist = state.classes.reduce((acc, c) => acc + (c.checklist || []).filter(i => i.done).length, 0);
+        const totalArchiveFiles = state.classes.reduce((acc, c) => acc + (c.archive ? c.archive.files.length : 0), 0);
+        const doneArchiveFiles = state.classes.reduce((acc, c) => acc + (c.archive ? c.archive.files.filter(f => f.status === 'Done').length : 0), 0);
+        const totalFormulas = getAllFormulas().length;
+
+        const statsGrid = document.getElementById('dashboardStatsGrid');
+        statsGrid.innerHTML = [
+          { label: 'Subjects', value: String(totalClasses), sub: 'Year 1 • Semester 1', color: 'text-slate-900 dark:text-white' },
+          { label: 'Archived Files', value: `${doneArchiveFiles}/${totalArchiveFiles}`, sub: 'PDFs & Docs tracked', color: 'text-slate-900 dark:text-white' },
+          { label: 'Formulas', value: String(totalFormulas), sub: 'Indexed across courses', color: 'text-slate-900 dark:text-white' },
+          { label: 'Quiz Bank', value: String(totalQuestions), sub: `${doneChecklist}/${totalChecklist} checklist done`, color: 'text-slate-900 dark:text-white' }
+        ].map((s, idx) => `
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm hover-lift stagger-card" style="animation-delay: ${idx * 55}ms">
+            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">${s.label}</div>
+            <div class="text-2xl sm:text-3xl font-extrabold ${s.color} mt-1 leading-none">${s.value}</div>
+            <div class="text-[11px] text-slate-400 dark:text-slate-500 mt-1.5">${s.sub}</div>
+          </div>
+        `).join('');
+
+        renderJoke(false);
+
+        const grid = document.getElementById('courseCardsGrid');
+        grid.innerHTML = state.classes.map((cls, idx) => {
+          const colors = COLOR_MAP[cls.color] || COLOR_MAP.indigo;
+          const formulaCount = extractFormulasFromClass(cls).length;
+          const archiveTotal = cls.archive ? cls.archive.files.length : 0;
+          const archiveDone = cls.archive ? cls.archive.files.filter(f => f.status === 'Done').length : 0;
+          const archivePct = archiveTotal > 0 ? Math.round((archiveDone / archiveTotal) * 100) : 0;
+
+          return `
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:border-indigo-400 dark:hover:border-indigo-500/60 flex flex-col justify-between gap-4 hover-lift stagger-card" style="animation-delay: ${120 + idx * 65}ms">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${colors.badge}">${escapeHtml(cls.code)}</span>
+                  <span class="text-[11px] font-medium text-slate-400">${cls.sections.length} notes • ${formulaCount} formulas</span>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(cls.name)}</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">${escapeHtml(cls.description || '')}</p>
+              </div>
+
+              ${archiveTotal > 0 ? `
+                <div>
+                  <div class="flex items-center justify-between text-[11px] font-semibold mb-1">
+                    <span class="text-slate-500 dark:text-slate-400">Archive progress</span>
+                    <span class="text-slate-700 dark:text-slate-200">${archiveDone}/${archiveTotal} (${archivePct}%)</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div class="h-full ${colors.bar} rounded-full transition-all duration-300" style="width: ${archivePct}%"></div>
+                  </div>
+                </div>
+              ` : ''}
+
+              <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <button type="button" data-open-course="${escapeHtml(cls.id)}" data-open-tab="guide" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 text-white text-xs font-semibold transition">Open Course</button>
+                <button type="button" data-open-course="${escapeHtml(cls.id)}" data-open-tab="formulas" class="px-3 py-2 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-500/20 text-xs font-semibold transition">Formulas</button>
+                <button type="button" data-open-course="${escapeHtml(cls.id)}" data-open-tab="quiz" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition">Quiz</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-open-course]').forEach(btn => {
+          btn.addEventListener('click', () => goSubject(btn.getAttribute('data-open-course'), btn.getAttribute('data-open-tab')));
+        });
+      }
+
+      function renderFormulaCards(items, containerEl, showCourseBadge) {
+        if (items.length === 0) {
+          containerEl.innerHTML = `
+            <div class="col-span-full rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center">
+              <p class="text-sm font-medium text-slate-600 dark:text-slate-300">No formulas match your search.</p>
+              <p class="text-xs text-slate-400 mt-1">Try another keyword or clear the filter.</p>
+            </div>
+          `;
+          return;
+        }
+        containerEl.innerHTML = items.map(item => {
+          const colors = COLOR_MAP[item.classColor] || COLOR_MAP.indigo;
+          return `
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col justify-between gap-2.5 hover:border-slate-400 dark:hover:border-slate-600 transition">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(item.name)}</div>
+                  <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(item.sectionTitle)}</div>
+                </div>
+                ${showCourseBadge ? `<button type="button" data-jump-course="${escapeHtml(item.classId)}" class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${colors.badge} hover:opacity-80 transition shrink-0">${escapeHtml(item.classCode)}</button>` : ''}
+              </div>
+              <div class="formula-display px-3 py-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 overflow-x-auto text-center">
+                ${renderMathHtml(item.expr, true)}
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2">${formatInline(item.context)}</p>
+            </div>
+          `;
+        }).join('');
+
+        containerEl.querySelectorAll('[data-jump-course]').forEach(btn => {
+          btn.addEventListener('click', () => goSubject(btn.getAttribute('data-jump-course'), 'guide'));
+        });
+      }
+
+      function renderGlobalFormulas() {
+        const all = getAllFormulas();
+        const chipsEl = document.getElementById('globalFormulaFilterChips');
+        const chipBase = 'px-3 py-1.5 rounded-xl text-xs font-semibold border transition';
+        const chipActive = 'bg-amber-500 text-slate-950 border-amber-500';
+        const chipInactive = 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-amber-400';
+
+        chipsEl.innerHTML = [
+          `<button type="button" data-ffilter="all" class="${chipBase} ${globalFormulaClassFilter === 'all' ? chipActive : chipInactive}">All (${all.length})</button>`,
+          ...state.classes.map(c => {
+            const cnt = extractFormulasFromClass(c).length;
+            return `<button type="button" data-ffilter="${escapeHtml(c.id)}" class="${chipBase} ${globalFormulaClassFilter === c.id ? chipActive : chipInactive}">${escapeHtml(c.code)} (${cnt})</button>`;
+          })
+        ].join('');
+
+        chipsEl.querySelectorAll('[data-ffilter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            globalFormulaClassFilter = btn.getAttribute('data-ffilter');
+            renderGlobalFormulas();
+          });
+        });
+
+        const q = globalFormulaSearch.trim().toLowerCase();
+        const filtered = all.filter(item => {
+          if (globalFormulaClassFilter !== 'all' && item.classId !== globalFormulaClassFilter) return false;
+          if (!q) return true;
+          return item.name.toLowerCase().includes(q) ||
+                 item.expr.toLowerCase().includes(q) ||
+                 item.context.toLowerCase().includes(q) ||
+                 item.sectionTitle.toLowerCase().includes(q) ||
+                 item.className.toLowerCase().includes(q) ||
+                 item.classCode.toLowerCase().includes(q);
+        });
+
+        document.getElementById('globalFormulaStats').textContent = `${filtered.length} of ${all.length} formulas`;
+        renderFormulaCards(filtered, document.getElementById('globalFormulasContainer'), true);
+      }
+
+      function renderSubjectFormulas(cls) {
+        const all = extractFormulasFromClass(cls);
+        const q = subjectFormulaSearch.trim().toLowerCase();
+        const filtered = all.filter(item => !q ||
+          item.name.toLowerCase().includes(q) ||
+          item.expr.toLowerCase().includes(q) ||
+          item.context.toLowerCase().includes(q) ||
+          item.sectionTitle.toLowerCase().includes(q)
+        );
+        document.getElementById('subjectFormulaCount').textContent = `${filtered.length} formula${filtered.length === 1 ? '' : 's'}`;
+        renderFormulaCards(filtered, document.getElementById('subjectFormulasContainer'), false);
+      }
+
+      function renderSubject() {
+        const cls = getActiveClass();
+        if (!cls) return;
+        const colors = COLOR_MAP[cls.color] || COLOR_MAP.indigo;
+
+        const badge = document.getElementById('subjectCodeBadge');
+        badge.textContent = cls.code;
+        badge.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${colors.badge}`;
+        document.getElementById('subjectTitle').textContent = cls.name;
+        const extra = cls.archive ? ` • ${cls.archive.files.length} Archived Files` : '';
+        document.getElementById('subjectStats').textContent = `${cls.sections.length} Study Notes • ${cls.questions.length} Practice Questions${extra}`;
+
+        // Tabs
+        const tabActive = 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm';
+        const tabInactive = 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        document.getElementById('tabGuideBtn').className = `px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${activeTab === 'guide' ? tabActive : tabInactive}`;
+        document.getElementById('tabFormulasBtn').className = `px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${activeTab === 'formulas' ? tabActive : tabInactive}`;
+        document.getElementById('tabQuizBtn').className = `px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${activeTab === 'quiz' ? tabActive : tabInactive}`;
+        document.getElementById('tabChecklistBtn').className = `px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${activeTab === 'checklist' ? tabActive : tabInactive}`;
+
+        document.getElementById('tabGuidePanel').classList.toggle('hidden', activeTab !== 'guide');
+        document.getElementById('tabFormulasPanel').classList.toggle('hidden', activeTab !== 'formulas');
+        document.getElementById('tabQuizPanel').classList.toggle('hidden', activeTab !== 'quiz');
+        document.getElementById('tabChecklistPanel').classList.toggle('hidden', activeTab !== 'checklist');
+
+        if (activeTab === 'guide') {
+          renderArchiveTracker(cls);
+          renderSections(cls);
+        } else if (activeTab === 'formulas') {
+          renderSubjectFormulas(cls);
+        } else if (activeTab === 'quiz') {
+          renderQuiz(cls);
+        } else {
+          renderChecklist(cls);
+        }
+      }
+
+      function renderArchiveTracker(cls) {
+        const container = document.getElementById('archiveTrackerContainer');
+        if (!cls.archive) {
+          container.classList.add('hidden');
+          container.innerHTML = '';
+          return;
+        }
+        container.classList.remove('hidden');
+        const files = cls.archive.files;
+        const doneCount = files.filter(f => f.status === 'Done').length;
+        const inProgCount = files.filter(f => f.status === 'In Progress').length;
+        const pct = Math.round((doneCount / files.length) * 100);
+
+        const statusBadge = (s) => {
+          if (s === 'Done') return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30';
+          if (s === 'In Progress') return 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 border-amber-200 dark:border-amber-500/30';
+          return 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        };
+
+        const fileTypeLabel = (name) => {
+          const lower = name.toLowerCase();
+          if (lower.endsWith('.docx')) return { label: 'DOCX', cls: 'bg-sky-100 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400' };
+          if (lower.endsWith('.doc')) return { label: 'DOC', cls: 'bg-sky-100 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400' };
+          return { label: 'PDF', cls: 'bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400' };
+        };
+
+        container.innerHTML = `
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">${escapeHtml(cls.archive.name)}</span>
+                  <span class="text-xs text-slate-500 dark:text-slate-400">Compressed: ${(cls.archive.compressedBytes / (1024*1024)).toFixed(2)} MB • Uncompressed: ${(cls.archive.totalBytes / (1024*1024)).toFixed(2)} MB • ${files.length} files</span>
+                </div>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white mt-1.5">${escapeHtml(cls.name)} Archive Tracker</h2>
+              </div>
+              <div class="text-left md:text-right shrink-0">
+                <div class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">${doneCount}/${files.length} Done • ${inProgCount} In Progress</div>
+                <div class="w-48 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mt-1.5">
+                  <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 mt-4">
+              ${files.map(f => {
+                const ft = fileTypeLabel(f.name);
+                return `
+                <div class="rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-3.5 flex flex-col justify-between gap-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <input type="checkbox" data-check-pdf="${escapeHtml(f.id)}" ${f.status === 'Done' ? 'checked' : ''} title="Mark as Done" class="w-4 h-4 rounded accent-emerald-500 cursor-pointer shrink-0" />
+                      <div class="w-8 h-8 rounded-lg ${ft.cls} flex items-center justify-center text-[10px] font-extrabold shrink-0">${ft.label}</div>
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold ${f.status === 'Done' ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'} truncate font-mono" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">${formatKB(f.bytes)} (${f.bytes.toLocaleString()} B)</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70 dark:border-slate-800/80">
+                    <button type="button" data-cycle-pdf="${escapeHtml(f.id)}" title="Click to change status" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition ${statusBadge(f.status)}">
+                      ${escapeHtml(f.status)}
+                    </button>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-note-pdf="${escapeHtml(f.name)}" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition">+ Note</button>
+                      <button type="button" data-quiz-pdf="${escapeHtml(f.name)}" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition">+ Quiz</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+
+        container.querySelectorAll('[data-check-pdf]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const id = cb.getAttribute('data-check-pdf');
+            const f = cls.archive.files.find(x => x.id === id);
+            if (!f) return;
+            f.status = cb.checked ? 'Done' : 'Not Started';
+            saveState();
+            renderArchiveTracker(cls);
+            renderSidebar();
+          });
+        });
+
+        container.querySelectorAll('[data-cycle-pdf]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-cycle-pdf');
+            const f = cls.archive.files.find(x => x.id === id);
+            if (!f) return;
+            f.status = f.status === 'Not Started' ? 'In Progress' : (f.status === 'In Progress' ? 'Done' : 'Not Started');
+            saveState();
+            renderArchiveTracker(cls);
+            renderSidebar();
+          });
+        });
+
+        container.querySelectorAll('[data-note-pdf]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const fname = btn.getAttribute('data-note-pdf');
+            document.getElementById('sectionModalTitle').textContent = `Add Notes for ${fname}`;
+            document.getElementById('editSectionId').value = '';
+            document.getElementById('sectionTargetClassWrapper').classList.add('hidden');
+            document.getElementById('sectionTitleInput').value = `Notes: ${fname.replace(/\.(pdf|docx|doc)$/i, '').replace(/_/g, ' ')}`;
+            document.getElementById('sectionSubtitleInput').value = fname;
+            document.getElementById('sectionBodyInput').value = '- **Key Theorem / Definition:** ';
+            openModal('sectionModal');
+          });
+        });
+
+        container.querySelectorAll('[data-quiz-pdf]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const fname = btn.getAttribute('data-quiz-pdf');
+            document.getElementById('questionForm').reset();
+            document.getElementById('questionTextInput').value = `[${fname}] `;
+            openModal('questionModal');
+          });
+        });
+      }
+
+      function renderSections(cls) {
+        const container = document.getElementById('sectionsContainer');
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = cls.sections.filter(s => !q ||
+          s.title.toLowerCase().includes(q) ||
+          (s.subtitle || '').toLowerCase().includes(q) ||
+          (s.body || '').toLowerCase().includes(q)
+        );
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center">
+              <p class="text-sm font-medium text-slate-600 dark:text-slate-300">${q ? 'No notes match your search.' : 'No custom notes yet for this subject.'}</p>
+              <p class="text-xs text-slate-400 mt-1">${q ? 'Try clearing the search bar.' : 'Click "Add Section / Note" to start writing summaries.'}</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = filtered.map(sec => `
+          <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+            <div class="flex items-start justify-between gap-4 mb-3">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${escapeHtml(sec.title)}</h3>
+                ${sec.subtitle ? `<p class="text-xs font-medium text-indigo-600 dark:text-indigo-400 mt-0.5">${escapeHtml(sec.subtitle)}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-edit-section="${escapeHtml(sec.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition" title="Edit">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                </button>
+                <button type="button" data-delete-section="${escapeHtml(sec.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition" title="Delete">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </div>
+            <div>${formatBody(sec.body)}</div>
+          </article>
+        `).join('');
+
+        container.querySelectorAll('[data-edit-section]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sec = cls.sections.find(s => s.id === btn.getAttribute('data-edit-section'));
+            if (!sec) return;
+            document.getElementById('sectionModalTitle').textContent = 'Edit Study Guide Section';
+            document.getElementById('editSectionId').value = sec.id;
+            document.getElementById('sectionTargetClassWrapper').classList.add('hidden');
+            document.getElementById('sectionTitleInput').value = sec.title;
+            document.getElementById('sectionSubtitleInput').value = sec.subtitle || '';
+            document.getElementById('sectionBodyInput').value = sec.body || '';
+            openModal('sectionModal');
+          });
+        });
+
+        container.querySelectorAll('[data-delete-section]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            cls.sections = cls.sections.filter(s => s.id !== btn.getAttribute('data-delete-section'));
+            saveState();
+            renderAll();
+            showToast('Section deleted.');
+          });
+        });
+      }
+
+      function renderChecklist(cls) {
+        const list = cls.checklist || [];
+        const done = list.filter(i => i.done).length;
+        const pct = list.length > 0 ? Math.round((done / list.length) * 100) : 0;
+        document.getElementById('checklistProgressText').textContent = `${done} / ${list.length} Done`;
+        document.getElementById('checklistProgressBar').style.width = `${pct}%`;
+
+        const container = document.getElementById('checklistContainer');
+        if (list.length === 0) {
+          container.innerHTML = `<p class="text-xs text-slate-400">No checklist items yet.</p>`;
+          return;
+        }
+        container.innerHTML = list.map(item => `
+          <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 group">
+            <label class="flex items-start gap-3 cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" data-toggle-chk="${escapeHtml(item.id)}" ${item.done ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded accent-emerald-500 cursor-pointer shrink-0" />
+              <span class="text-sm ${item.done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">${formatInline(item.text)}</span>
+            </label>
+            <button type="button" data-delete-chk="${escapeHtml(item.id)}" class="opacity-0 group-hover:opacity-100 p-1 rounded text-slate-400 hover:text-rose-500 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        `).join('');
+
+        container.querySelectorAll('[data-toggle-chk]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const target = cls.checklist.find(i => i.id === cb.getAttribute('data-toggle-chk'));
+            if (target) { target.done = cb.checked; saveState(); renderChecklist(cls); }
+          });
+        });
+        container.querySelectorAll('[data-delete-chk]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            cls.checklist = cls.checklist.filter(i => i.id !== btn.getAttribute('data-delete-chk'));
+            saveState();
+            renderChecklist(cls);
+          });
+        });
+      }
+
+      function renderQuiz(cls) {
+        if (!cls) return;
+        const sBtn = document.getElementById('quizModeSingleBtn');
+        const aBtn = document.getElementById('quizModeAllBtn');
+        sBtn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${quizMode === 'single' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-400'}`;
+        aBtn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${quizMode === 'all' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-400'}`;
+
+        if (quizOrder.length !== cls.questions.length) syncQuizOrder(false);
+        const total = cls.questions.length;
+        if (currentQuizIdx >= total) currentQuizIdx = Math.max(0, total - 1);
+        let answered = 0, correct = 0, wrong = 0;
+        cls.questions.forEach(q => {
+          if (Object.prototype.hasOwnProperty.call(quizAnswers, q.id)) {
+            answered++;
+            if (quizAnswers[q.id] === q.correct) correct++; else wrong++;
+          }
+        });
+        const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+        document.getElementById('quizProgressLabel').textContent = `Answered ${answered} of ${total}`;
+        document.getElementById('quizPercentLabel').textContent = `${pct}%`;
+        document.getElementById('quizProgressBar').style.width = `${pct}%`;
+        document.getElementById('quizScoreCorrect').textContent = String(correct);
+        document.getElementById('quizScoreWrong').textContent = String(wrong);
+        document.getElementById('quizScoreTotal').textContent = String(total);
+
+        const container = document.getElementById('quizContainer');
+        if (total === 0) {
+          container.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-sm text-slate-500">No questions yet. Click "+ Add Question" to build this quiz.</div>`;
+          return;
+        }
+
+        const card = (q, i) => {
+          const sel = Object.prototype.hasOwnProperty.call(quizAnswers, q.id) ? quizAnswers[q.id] : null;
+          const done = sel !== null;
+          const letters = ['A', 'B', 'C', 'D'];
+          return `
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 mb-2">Question ${i + 1} of ${total}</span>
+                  <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${formatInline(q.text)}</h3>
+                </div>
+                <button type="button" data-del-q="${escapeHtml(q.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 transition" title="Delete">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+              <div class="space-y-2">
+                ${q.options.map((opt, idx) => {
+                  let st = 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 hover:border-indigo-400';
+                  let bd = 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700';
+                  if (done) {
+                    if (idx === q.correct) { st = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15'; bd = 'bg-emerald-500 border-emerald-500 text-white'; }
+                    else if (idx === sel) { st = 'border-rose-500 bg-rose-50 dark:bg-rose-500/15'; bd = 'bg-rose-500 border-rose-500 text-white'; }
+                    else { st = 'border-slate-200/70 dark:border-slate-800 opacity-60'; }
+                  }
+                  return `
+                    <button type="button" data-ans-q="${escapeHtml(q.id)}" data-ans-opt="${idx}" ${done ? 'disabled' : ''} class="w-full text-left flex items-start gap-3 p-3 rounded-xl border transition ${st}">
+                      <span class="w-6 h-6 rounded-lg border flex items-center justify-center text-xs font-bold shrink-0 ${bd}">${letters[idx]}</span>
+                      <span class="text-sm pt-0.5">${formatInline(opt)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              ${done ? `<div class="mt-4 p-3.5 rounded-xl border ${sel === q.correct ? 'border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-500/10' : 'border-rose-200 dark:border-rose-500/30 bg-rose-50/70 dark:bg-rose-500/10'} text-sm"><strong class="block text-xs uppercase mb-1">${sel === q.correct ? 'Correct!' : 'Explanation'}</strong>${formatInline(q.explanation)}</div>` : ''}
+            </div>
+          `;
+        };
+
+        if (quizMode === 'single') {
+          const q = cls.questions[quizOrder[currentQuizIdx]];
+          container.innerHTML = card(q, currentQuizIdx) + `
+            <div class="flex items-center justify-between pt-2">
+              <button id="prevQBtn" type="button" ${currentQuizIdx === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold disabled:opacity-40">&larr; Previous</button>
+              <span class="text-xs text-slate-500">${currentQuizIdx + 1} / ${total}</span>
+              <button id="nextQBtn" type="button" ${currentQuizIdx >= total - 1 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold disabled:opacity-40">Next &rarr;</button>
+            </div>
+          `;
+          document.getElementById('prevQBtn').addEventListener('click', () => { if (currentQuizIdx > 0) { currentQuizIdx--; renderQuiz(cls); } });
+          document.getElementById('nextQBtn').addEventListener('click', () => { if (currentQuizIdx < total - 1) { currentQuizIdx++; renderQuiz(cls); } });
+        } else {
+          container.innerHTML = quizOrder.map((qi, i) => card(cls.questions[qi], i)).join('');
+        }
+
+        container.querySelectorAll('[data-ans-q]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qid = btn.getAttribute('data-ans-q');
+            if (!Object.prototype.hasOwnProperty.call(quizAnswers, qid)) {
+              quizAnswers[qid] = Number(btn.getAttribute('data-ans-opt'));
+              renderQuiz(cls);
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-del-q]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qid = btn.getAttribute('data-del-q');
+            cls.questions = cls.questions.filter(x => x.id !== qid);
+            delete quizAnswers[qid];
+            syncQuizOrder(false);
+            saveState();
+            renderAll();
+            showToast('Question deleted.');
+          });
+        });
+      }
+
+      // --- Event Bindings ---
+      document.getElementById('brandHomeBtn').addEventListener('click', goDashboard);
+      document.getElementById('navDashboardBtn').addEventListener('click', goDashboard);
+      document.getElementById('navFormulasBtn').addEventListener('click', goFormulas);
+      document.getElementById('backToDashboardBtn').addEventListener('click', goDashboard);
+
+      // Quick Actions
+      document.getElementById('nextJokeBtn').addEventListener('click', () => {
+        currentJokeIdx = (currentJokeIdx + 1) % UNFUNNY_JOKES.length;
+        renderJoke(true);
+      });
+      document.getElementById('qaJumpQuizBtn').addEventListener('click', () => goSubject('cpl1', 'quiz'));
+      document.getElementById('qaOpenCalcBtn').addEventListener('click', () => goSubject('math-analysis', 'guide'));
+      document.getElementById('qaOpenFormulasBtn').addEventListener('click', goFormulas);
+      document.getElementById('qaAddNoteBtn').addEventListener('click', () => {
+        document.getElementById('sectionModalTitle').textContent = 'Add Study Guide Note';
+        document.getElementById('editSectionId').value = '';
+        document.getElementById('sectionForm').reset();
+        const wrapper = document.getElementById('sectionTargetClassWrapper');
+        const sel = document.getElementById('sectionTargetClassInput');
+        sel.innerHTML = state.classes.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} (${escapeHtml(c.code)})</option>`).join('');
+        wrapper.classList.remove('hidden');
+        openModal('sectionModal');
+      });
+      document.getElementById('qaExportBtn').addEventListener('click', () => document.getElementById('exportDataBtn').click());
+
+      // Tabs
+      document.getElementById('tabGuideBtn').addEventListener('click', () => { activeTab = 'guide'; renderSubject(); });
+      document.getElementById('tabFormulasBtn').addEventListener('click', () => { activeTab = 'formulas'; renderSubject(); });
+      document.getElementById('tabQuizBtn').addEventListener('click', () => { activeTab = 'quiz'; renderSubject(); });
+      document.getElementById('tabChecklistBtn').addEventListener('click', () => { activeTab = 'checklist'; renderSubject(); });
+
+      document.getElementById('globalFormulaSearchInput').addEventListener('input', e => {
+        globalFormulaSearch = e.target.value;
+        renderGlobalFormulas();
+      });
+
+      document.getElementById('subjectFormulaSearchInput').addEventListener('input', e => {
+        subjectFormulaSearch = e.target.value;
+        const cls = getActiveClass();
+        if (cls) renderSubjectFormulas(cls);
+      });
+
+      document.getElementById('sectionSearchInput').addEventListener('input', e => {
+        searchQuery = e.target.value;
+        const cls = getActiveClass();
+        if (cls) renderSections(cls);
+      });
+
+      // Quiz Controls
+      document.getElementById('quizModeSingleBtn').addEventListener('click', () => {
+        const cls = getActiveClass();
+        if (!cls) return;
+        quizMode = 'single';
+        renderQuiz(cls);
+      });
+      document.getElementById('quizModeAllBtn').addEventListener('click', () => {
+        const cls = getActiveClass();
+        if (!cls) return;
+        quizMode = 'all';
+        renderQuiz(cls);
+      });
+      document.getElementById('shuffleQuizBtn').addEventListener('click', () => {
+        const cls = getActiveClass();
+        if (!cls) return;
+        syncQuizOrder(true);
+        renderQuiz(cls);
+        showToast('Shuffled!');
+      });
+      document.getElementById('resetQuizBtn').addEventListener('click', () => {
+        const cls = getActiveClass();
+        if (!cls) return;
+        quizAnswers = {};
+        currentQuizIdx = 0;
+        renderQuiz(cls);
+        showToast('Quiz reset.');
+      });
+
+      document.getElementById('openAddSectionBtn').addEventListener('click', () => {
+        document.getElementById('sectionModalTitle').textContent = 'Add Study Guide Section';
+        document.getElementById('editSectionId').value = '';
+        document.getElementById('sectionTargetClassWrapper').classList.add('hidden');
+        document.getElementById('sectionForm').reset();
+        openModal('sectionModal');
+      });
+
+      document.getElementById('sectionForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const wrapperVisible = !document.getElementById('sectionTargetClassWrapper').classList.contains('hidden');
+        const targetId = wrapperVisible ? document.getElementById('sectionTargetClassInput').value : activeClassId;
+        const cls = state.classes.find(c => c.id === targetId);
+        if (!cls) return;
+
+        const editId = document.getElementById('editSectionId').value;
+        const title = document.getElementById('sectionTitleInput').value.trim();
+        const subtitle = document.getElementById('sectionSubtitleInput').value.trim();
+        const body = document.getElementById('sectionBodyInput').value.trim();
+        if (!title || !body) return;
+
+        if (editId) {
+          const sec = cls.sections.find(s => s.id === editId);
+          if (sec) { sec.title = title; sec.subtitle = subtitle; sec.body = body; }
+          showToast('Note updated.');
+        } else {
+          cls.sections.push({ id: 'sec-' + Date.now(), title, subtitle, body });
+          showToast(`Note added to ${cls.name}.`);
+        }
+        saveState();
+        closeModal('sectionModal');
+        renderAll();
+      });
+
+      document.getElementById('addChecklistForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('newChecklistInput');
+        const text = input.value.trim();
+        const cls = getActiveClass();
+        if (!text || !cls) return;
+        if (!cls.checklist) cls.checklist = [];
+        cls.checklist.push({ id: 'chk-' + Date.now(), text, done: false });
+        input.value = '';
+        saveState();
+        renderChecklist(cls);
+      });
+
+      document.getElementById('openAddQuestionBtn').addEventListener('click', () => {
+        document.getElementById('questionForm').reset();
+        openModal('questionModal');
+      });
+
+      document.getElementById('questionForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const cls = getActiveClass();
+        if (!cls) return;
+        const text = document.getElementById('questionTextInput').value.trim();
+        const options = [0, 1, 2, 3].map(i => document.getElementById(`opt${i}Input`).value.trim());
+        const correct = Number(document.getElementById('correctOptionInput').value);
+        const explanation = document.getElementById('questionExplanationInput').value.trim();
+        if (!text || options.some(o => !o) || !explanation) return;
+        cls.questions.push({ id: 'q-' + Date.now(), text, options, correct, explanation });
+        syncQuizOrder(false);
+        currentQuizIdx = cls.questions.length - 1;
+        saveState();
+        closeModal('questionModal');
+        renderAll();
+        showToast('Question added.');
+      });
+
+      // Backup Export / Import
+      document.getElementById('exportDataBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `studyhub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup exported.');
+      });
+
+      document.getElementById('importDataInput').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || !Array.isArray(parsed.classes) || parsed.classes.length === 0) throw new Error();
+            state = parsed;
+            saveState();
+            renderAll();
+            showToast('Backup imported.');
+          } catch {
+            showToast('Invalid JSON backup file.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      renderAll();
+      // Re-render once KaTeX finishes loading so stacked fractions appear immediately
+      window.addEventListener('load', () => {
+        if (window.katex) renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
